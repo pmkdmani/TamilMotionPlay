@@ -1,0 +1,9 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#eaf5ff"/>
+  <circle cx="256" cy="235" r="155" fill="#b9e5ff"/>
+  <path d="M80 330 Q180 260 270 335 T460 315 V440 H80Z" fill="#91cf82"/>
+  <circle cx="365" cy="115" r="42" fill="#ffdb69"/>
+  <text x="256" y="285" font-size="155" text-anchor="middle">🌈</text>
+  <text x="256" y="405" font-size="58" font-weight="bold" text-anchor="middle" fill="#286b91">தமிழ்</text>
+</svg>
