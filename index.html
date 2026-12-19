@@ -2,89 +2,275 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MotionPlay - தமிழ் விளையாட்டு</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotionPlay - அகர வேட்டை</title>
 
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f0f8ff;
-            text-align: center;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        header {
-            background: #673ab7;
-            color: white;
-            padding: 20px;
-        }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #eaf7ff;
+    text-align: center;
+}
 
-        h1 {
-            margin: 0;
-            font-size: 32px;
-        }
+header {
+    background: #673ab7;
+    color: white;
+    padding: 15px;
+}
 
-        .game-area {
-            padding: 30px 15px;
-        }
+h1 {
+    margin: 0;
+}
 
-        .letter {
-            font-size: 100px;
-            color: #ff5722;
-            margin: 25px;
-        }
+.game-area {
+    padding: 12px;
+}
 
-        button {
-            background: #4caf50;
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 20px;
-            border-radius: 12px;
-            cursor: pointer;
-        }
-    </style>
+.info {
+    display: flex;
+    justify-content: space-around;
+    font-size: 20px;
+    font-weight: bold;
+    margin: 12px;
+}
+
+#game {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    height: 430px;
+    margin: auto;
+    background: linear-gradient(#b3e5fc, #e1f5fe);
+    border: 4px solid #673ab7;
+    border-radius: 18px;
+    overflow: hidden;
+    touch-action: none;
+}
+
+#basket {
+    position: absolute;
+    bottom: 12px;
+    left: 42%;
+    font-size: 55px;
+    width: 85px;
+    height: 65px;
+    line-height: 65px;
+    user-select: none;
+}
+
+.letter {
+    position: absolute;
+    top: -55px;
+    font-size: 42px;
+    font-weight: bold;
+    color: #e91e63;
+    user-select: none;
+}
+
+#message {
+    font-size: 21px;
+    font-weight: bold;
+    color: #4a148c;
+    min-height: 30px;
+}
+
+button {
+    background: #4caf50;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    font-size: 19px;
+    border-radius: 12px;
+    margin: 8px;
+}
+
+.instructions {
+    font-size: 16px;
+}
+</style>
 </head>
 
 <body>
 
-    <header>
-        <h1>MotionPlay</h1>
-        <p>தமிழ் விளையாட்டு உலகம்</p>
-    </header>
+<header>
+    <h1>MotionPlay</h1>
+    <p>தமிழ் விளையாட்டு உலகம்</p>
+</header>
 
-    <main class="game-area">
-        <h2>அகர வேட்டை</h2>
+<main class="game-area">
 
-        <p>விளையாட தயாரா?</p>
+    <h2>அகர வேட்டை</h2>
 
-        <div class="letter">அ</div>
+    <div class="info">
+        <div>🎯 இலக்கு: அ</div>
+        <div>⭐ மதிப்பெண்: <span id="score">0</span></div>
+    </div>
 
-        <button onclick="startGame()">
-            விளையாட்டை தொடங்கு
-        </button>
+    <p class="instructions">
+        அ எழுத்தை மட்டும் பிடி!
+        <br>
+        Move your finger to move the basket.
+    </p>
 
-        <p id="message"></p>
-    </main>
+    <div id="game">
+        <div id="basket">🧺</div>
+    </div>
 
-    <script>
-        function startGame() {
-    document.getElementById("message").textContent =
-        "அ எழுத்தை தேட தயாராகுங்கள்!";
+    <p id="message">விளையாட தயாரா?</p>
 
-    const speech = new SpeechSynthesisUtterance(
-        "விளையாட தயாரா? அ எழுத்தை தேடுங்கள்!"
-    );
+    <button onclick="startGame()">விளையாட்டை தொடங்கு</button>
+    <button onclick="speakInstruction()">🔊 மீண்டும் சொல்</button>
 
+</main>
+
+<script>
+const game = document.getElementById("game");
+const basket = document.getElementById("basket");
+const scoreDisplay = document.getElementById("score");
+const message = document.getElementById("message");
+
+let score = 0;
+let running = false;
+let letters = [];
+let animationId;
+let spawnTimer;
+
+const tamilLetters = ["அ", "ஆ", "இ", "ஈ", "உ", "ஊ"];
+
+function speak(text) {
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
     speech.lang = "ta-IN";
     speech.rate = 0.8;
     speech.pitch = 1.2;
 
-    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(speech);
 }
-    </script>
+
+function speakInstruction() {
+    speak("அ எழுத்தை மட்டும் பிடி!");
+}
+
+function moveBasket(clientX) {
+    const rect = game.getBoundingClientRect();
+
+    let x = clientX - rect.left - basket.offsetWidth / 2;
+
+    x = Math.max(0, Math.min(x, game.clientWidth - basket.offsetWidth));
+
+    basket.style.left = x + "px";
+}
+
+game.addEventListener("pointermove", function(event) {
+    if (!running) return;
+    moveBasket(event.clientX);
+});
+
+game.addEventListener("pointerdown", function(event) {
+    if (!running) return;
+    moveBasket(event.clientX);
+});
+
+function createLetter() {
+    if (!running) return;
+
+    const letter = document.createElement("div");
+    letter.className = "letter";
+
+    letter.textContent =
+        tamilLetters[Math.floor(Math.random() * tamilLetters.length)];
+
+    letter.style.left =
+        Math.random() * (game.clientWidth - 45) + "px";
+
+    game.appendChild(letter);
+
+    letters.push({
+        element: letter,
+        y: -55,
+        speed: 1.5 + Math.random() * 1.5
+    });
+}
+
+function updateGame() {
+    if (!running) return;
+
+    const basketLeft = basket.offsetLeft;
+    const basketRight = basketLeft + basket.offsetWidth;
+    const basketTop = basket.offsetTop;
+
+    for (let i = letters.length - 1; i >= 0; i--) {
+        const item = letters[i];
+
+        item.y += item.speed;
+        item.element.style.top = item.y + "px";
+
+        const letterLeft = item.element.offsetLeft;
+        const letterRight = letterLeft + item.element.offsetWidth;
+
+        const caught =
+            item.y + item.element.offsetHeight >= basketTop &&
+            item.y <= basketTop + basket.offsetHeight &&
+            letterRight > basketLeft &&
+            letterLeft < basketRight;
+
+        if (caught) {
+            if (item.element.textContent === "அ") {
+                score++;
+                scoreDisplay.textContent = score;
+                message.textContent = "சூப்பர்! சரியான எழுத்து!";
+                speak("சூப்பர்! மிகவும் நன்று!");
+            } else {
+                message.textContent = "பரவாயில்லை! அ எழுத்தை பிடி!";
+            }
+
+            item.element.remove();
+            letters.splice(i, 1);
+            continue;
+        }
+
+        if (item.y > game.clientHeight) {
+            item.element.remove();
+            letters.splice(i, 1);
+        }
+    }
+
+    animationId = requestAnimationFrame(updateGame);
+}
+
+function startGame() {
+    stopGame();
+
+    score = 0;
+    scoreDisplay.textContent = score;
+    message.textContent = "அ எழுத்தை மட்டும் பிடி!";
+
+    basket.style.left = "42%";
+    running = true;
+
+    speakInstruction();
+
+    spawnTimer = setInterval(createLetter, 1200);
+    animationId = requestAnimationFrame(updateGame);
+}
+
+function stopGame() {
+    running = false;
+
+    clearInterval(spawnTimer);
+    cancelAnimationFrame(animationId);
+
+    letters.forEach(item => item.element.remove());
+    letters = [];
+}
+</script>
 
 </body>
 </html>
