@@ -8,14 +8,16 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#eaf5ff">
+<meta name="theme-color" content="#eaf5ff">
 <title>MotionPlay - காட்சியில் கண்டுபிடி</title>
 
 <style>
 * { box-sizing: border-box; }
 
-body {
+html, body {
   margin: 0;
+  width: 100%;
+  min-height: 100%;
   font-family: "Noto Sans Tamil", "Latha", sans-serif;
   color: #24445c;
   background: #eaf5ff;
@@ -24,79 +26,87 @@ body {
 button, input { font-family: inherit; }
 
 .app {
+  width: 100%;
   max-width: 1500px;
+  height: 100dvh;
   margin: auto;
-  padding: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .header {
+  flex: 0 0 auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 7px;
 }
 
 .brand {
-  font-size: clamp(23px, 3vw, 36px);
+  font-size: clamp(17px, 3.5vh, 28px);
   font-weight: 900;
   color: #286b91;
 }
 
 .stats {
   display: flex;
-  gap: 10px;
+  gap: 7px;
 }
 
 .stat {
-  background: white;
-  padding: 8px 18px;
-  border-radius: 15px;
+  min-width: 75px;
+  padding: 4px 10px;
+  border-radius: 13px;
   text-align: center;
+  background: white;
   border: 2px solid #d5e9f7;
 }
 
 .stat small {
   display: block;
   color: #71899a;
+  font-size: clamp(9px, 1.8vh, 12px);
 }
 
 .stat strong {
-  font-size: 24px;
+  font-size: clamp(15px, 3.5vh, 22px);
   color: #286b91;
 }
 
 .question {
-  background: white;
-  border: 2px solid #d5e9f7;
-  border-radius: 18px;
-  padding: 12px;
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  margin-bottom: 7px;
   text-align: center;
-  margin-bottom: 12px;
+  border: 2px solid #d5e9f7;
+  border-radius: 15px;
+  background: white;
 }
 
 .question small {
   display: block;
   color: #71899a;
-  font-size: 15px;
+  font-size: clamp(10px, 2vh, 13px);
 }
 
 .question strong {
   display: block;
-  font-size: clamp(25px, 4vw, 42px);
   color: #236b9c;
+  font-size: clamp(19px, 4vh, 30px);
+  line-height: 1.2;
 }
 
 .scene {
   position: relative;
+  flex: 1 1 0;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  min-height: 400px;
-  max-height: 740px;
+  min-height: 0;
   overflow: hidden;
   border: 4px solid white;
-  border-radius: 24px;
+  border-radius: 22px;
   background: linear-gradient(
     to bottom,
     #9edaff 0%,
@@ -112,13 +122,13 @@ button, input { font-family: inherit; }
   position: absolute;
   top: 5%;
   right: 9%;
-  font-size: clamp(35px, 6vw, 75px);
+  font-size: clamp(28px, 7vh, 50px);
 }
 
 .cloud {
   position: absolute;
-  font-size: clamp(30px, 5vw, 60px);
-  opacity: .8;
+  font-size: clamp(24px, 6vh, 40px);
+  opacity: .85;
 }
 
 .cloud.one { top: 8%; left: 12%; }
@@ -173,33 +183,33 @@ button, input { font-family: inherit; }
 .scene-object {
   position: absolute;
   z-index: 3;
-  width: clamp(75px, 11vw, 145px);
-  height: clamp(85px, 13vw, 155px);
+  width: clamp(65px, 13vh, 115px);
+  height: clamp(75px, 21vh, 125px);
+  padding: 2px;
   border: 3px solid transparent;
-  border-radius: 20px;
-  background: #ffffff30;
+  border-radius: 18px;
+  background: #ffffff40;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   cursor: pointer;
-  padding: 2px;
-  transition: transform .15s, background .15s;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition: transform .15s, background .15s;
 }
 
 .scene-object .emoji {
-  font-size: clamp(43px, 7vw, 83px);
+  font-size: clamp(38px, 10vh, 68px);
   line-height: 1.2;
   pointer-events: none;
 }
 
 .scene-object .object-label {
-  font-size: clamp(12px, 1.5vw, 17px);
+  font-size: clamp(11px, 2.5vh, 16px);
   font-weight: bold;
   color: #35566c;
-  background: #ffffffd9;
+  background: #ffffffdf;
   border-radius: 8px;
   padding: 2px 7px;
   pointer-events: none;
@@ -208,19 +218,17 @@ button, input { font-family: inherit; }
 .scene-object.found {
   background: #c9f4d8;
   border-color: #42a96b;
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 .scene-object.target {
-  background: #ffffff45;
+  background: #ffffff50;
 }
 
-.scene-object:focus {
-  outline: none;
-}
+.scene-object:focus { outline: none; }
 
 .scene-object.wrong {
-  animation: wrong 0.25s ease;
+  animation: wrong .25s ease;
 }
 
 @keyframes wrong {
@@ -244,35 +252,44 @@ button, input { font-family: inherit; }
 }
 
 .controls {
+  flex: 0 0 auto;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
-  margin: 14px 0;
+  margin: 6px 0 3px;
 }
 
 .action {
   border: 0;
-  border-radius: 14px;
-  padding: 12px 23px;
+  border-radius: 13px;
+  padding: 8px 17px;
   background: #287bb5;
   color: white;
-  font-size: 18px;
+  font-size: clamp(12px, 2.5vh, 17px);
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 4px #1e5e8d;
+  box-shadow: 0 3px #1e5e8d;
 }
 
 .action.secondary {
   color: #28618a;
   background: #d9edfa;
-  box-shadow: 0 4px #b9d8eb;
+  box-shadow: 0 3px #b9d8eb;
+}
+
+.action.home {
+  background: #f4dca7;
+  color: #76501c;
+  box-shadow: 0 3px #d8bd82;
 }
 
 .message {
-  min-height: 35px;
+  flex: 0 0 auto;
+  min-height: 19px;
+  margin: 0;
   text-align: center;
-  font-size: clamp(17px, 2vw, 23px);
+  font-size: clamp(11px, 2.5vh, 16px);
   font-weight: bold;
   color: #397c58;
 }
@@ -280,15 +297,15 @@ button, input { font-family: inherit; }
 .camera-box {
   position: fixed;
   z-index: 20;
-  right: 12px;
-  bottom: 12px;
-  width: 135px;
+  right: 8px;
+  bottom: 8px;
+  width: 100px;
   aspect-ratio: 4 / 3;
-  background: #18324b;
-  border: 3px solid white;
-  border-radius: 13px;
   overflow: hidden;
   display: none;
+  border: 2px solid white;
+  border-radius: 12px;
+  background: #18324b;
   box-shadow: 0 4px 15px #0004;
 }
 
@@ -302,16 +319,6 @@ button, input { font-family: inherit; }
   transform: scaleX(-1);
 }
 
-.camera-label {
-  position: absolute;
-  bottom: 3px;
-  left: 4px;
-  color: white;
-  background: #18324bcc;
-  padding: 2px 5px;
-  font: 11px Arial;
-}
-
 .overlay {
   position: absolute;
   z-index: 10;
@@ -319,232 +326,62 @@ button, input { font-family: inherit; }
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 15px;
+  padding: 10px;
   background: #eaf5ffed;
 }
 
 .overlay-card {
-  width: min(480px, 96%);
-  padding: clamp(18px, 4vw, 35px);
+  width: min(440px, 95%);
+  padding: clamp(12px, 3vh, 25px);
   text-align: center;
   background: white;
   border: 3px solid #cde4f4;
-  border-radius: 25px;
+  border-radius: 22px;
   box-shadow: 0 6px 20px #315b7b20;
 }
 
 .overlay-title {
-  font-size: clamp(23px, 3vw, 34px);
+  font-size: clamp(20px, 4vh, 31px);
   font-weight: 900;
   color: #286b91;
 }
 
 .overlay-emoji {
-  font-size: clamp(55px, 9vw, 95px);
-  margin: 8px;
+  font-size: clamp(42px, 8vh, 70px);
+  margin: 5px;
 }
 
 .overlay-text {
-  font-size: 18px;
-  line-height: 1.7;
+  font-size: clamp(13px, 2.5vh, 17px);
+  line-height: 1.5;
   color: #698398;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
 }
 
 #playerName {
   width: 100%;
-  padding: 13px;
-  margin: 10px 0 18px;
+  padding: 9px;
+  margin: 5px 0 12px;
   border: 2px solid #c9e2f6;
   border-radius: 12px;
   text-align: center;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .hidden { display: none !important; }
 
-
-/* LANDSCAPE MODE - Pixel and TV */
-@media (orientation: landscape) and (max-height: 600px) {
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-  }
-
-  body {
-    height: 100vh;
-    height: 100dvh;
-  }
-
+@media (orientation: portrait) {
   .app {
-    width: 100%;
-    max-width: none;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    margin: 0;
-    padding: 6px 10px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .header {
-    flex: 0 0 auto;
-    margin-bottom: 5px;
-    gap: 6px;
-  }
-
-  .brand {
-    font-size: clamp(17px, 4vh, 25px);
-  }
-
-  .stats {
-    gap: 6px;
-  }
-
-  .stat {
-    padding: 3px 10px;
-  }
-
-  .stat small {
-    font-size: 10px;
-  }
-
-  .stat strong {
-    font-size: clamp(15px, 4vh, 21px);
-  }
-
-  .question {
-    flex: 0 0 auto;
-    margin-bottom: 6px;
-    padding: 4px 8px;
-  }
-
-  .question small {
-    font-size: clamp(10px, 2.5vh, 13px);
-  }
-
-  .question strong {
-    font-size: clamp(18px, 4.5vh, 29px);
-    line-height: 1.15;
-  }
-
-  .scene {
-    flex: 1 1 auto;
-    width: 100%;
-    min-height: 0;
     height: auto;
-    max-height: none;
-    aspect-ratio: auto;
-    border-width: 3px;
-    border-radius: 15px;
-  }
-
-  .scene-object {
-    width: clamp(58px, 10vh, 92px);
-    height: clamp(64px, 21vh, 94px);
-    border-radius: 13px;
-  }
-
-  .scene-object .emoji {
-    font-size: clamp(34px, 9vh, 52px);
-  }
-
-  .scene-object .object-label {
-    font-size: clamp(9px, 2.5vh, 13px);
-    padding: 1px 5px;
-  }
-
-  .sun {
-    font-size: clamp(28px, 8vh, 48px);
-  }
-
-  .cloud {
-    font-size: clamp(24px, 7vh, 40px);
-  }
-
-  .controls {
-    flex: 0 0 auto;
-    gap: 7px;
-    margin: 6px 0 3px;
-  }
-
-  .action {
-    padding: 7px 13px;
-    border-radius: 10px;
-    font-size: clamp(12px, 3vh, 16px);
-    box-shadow: 0 2px #1e5e8d;
-  }
-
-  .action.secondary {
-    box-shadow: 0 2px #b9d8eb;
-  }
-
-  .message {
-    flex: 0 0 auto;
-    min-height: 18px;
-    font-size: clamp(11px, 2.8vh, 16px);
-    line-height: 1.2;
-  }
-
-  .camera-box {
-    width: clamp(72px, 18vh, 105px);
-    right: 7px;
-    bottom: 7px;
-  }
-
-  .overlay {
-    padding: 7px;
-  }
-
-  .overlay-card {
-    width: min(420px, 92%);
-    padding: 10px 16px;
-    border-radius: 16px;
-  }
-
-  .overlay-title {
-    font-size: clamp(18px, 4.5vh, 27px);
-  }
-
-  .overlay-emoji {
-    font-size: clamp(34px, 9vh, 55px);
-    margin: 2px;
-  }
-
-  .overlay-text {
-    font-size: clamp(12px, 3vh, 16px);
-    line-height: 1.35;
-    margin-bottom: 6px;
-  }
-
-  #playerName {
-    padding: 7px;
-    margin: 5px 0 8px;
-    font-size: 16px;
-  }
-}
-
-/* PORTRAIT MODE - Mobile */
-@media (orientation: portrait) and (max-width: 650px) {
-
-  html, body {
-    min-height: 100%;
-    overflow-x: hidden;
-  }
-
-  .app {
+    min-height: 100dvh;
+    overflow: visible;
     padding: 10px;
   }
 
   .scene {
-    min-height: 390px;
+    flex: none;
     height: 58svh;
-    max-height: 620px;
+    min-height: 390px;
   }
 
   .scene-object {
@@ -552,160 +389,10 @@ button, input { font-family: inherit; }
     height: 100px;
   }
 
-  .scene-object .emoji {
-    font-size: 48px;
-  }
+  .scene-object .emoji { font-size: 48px; }
 
-  .camera-box {
-    width: 100px;
-  }
+  .controls { margin-top: 10px; }
 }
-
-
-/* MOTIONPLAY - FIT FULL LANDSCAPE SCREEN */
-@media (orientation: landscape) {
-
-    html, body {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        overflow: hidden;
-    }
-
-    body {
-        height: 100dvh;
-    }
-
-    .app {
-        width: 100%;
-        max-width: none;
-        height: 100dvh;
-        min-height: 0;
-        margin: 0;
-        padding: 5px 10px;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        overflow: hidden;
-    }
-
-    .header {
-        flex: 0 0 auto;
-        margin: 0 0 5px;
-        gap: 5px;
-    }
-
-    .brand {
-        font-size: clamp(15px, 3.5vh, 24px);
-    }
-
-    .stats {
-        gap: 5px;
-    }
-
-    .stat {
-        padding: 3px 8px;
-    }
-
-    .stat strong {
-        font-size: clamp(14px, 3.5vh, 21px);
-    }
-
-    .question {
-        flex: 0 0 auto;
-        margin: 0 0 5px;
-        padding: 3px 8px;
-    }
-
-    .question small {
-        font-size: clamp(9px, 2vh, 13px);
-    }
-
-    .question strong {
-        font-size: clamp(17px, 4vh, 27px);
-        line-height: 1.1;
-    }
-
-    .scene {
-        flex: 1 1 0;
-        width: 100%;
-        height: auto;
-        min-height: 0;
-        max-height: none;
-        aspect-ratio: auto;
-        box-sizing: border-box;
-    }
-
-    .scene-object {
-        width: clamp(55px, 9vh, 85px);
-        height: clamp(60px, 16vh, 90px);
-    }
-
-    .scene-object .emoji {
-        font-size: clamp(30px, 7vh, 48px);
-    }
-
-    .scene-object .object-label {
-        font-size: clamp(9px, 2vh, 13px);
-    }
-
-    .sun {
-        font-size: clamp(25px, 7vh, 45px);
-    }
-
-    .cloud {
-        font-size: clamp(22px, 6vh, 38px);
-    }
-
-    .controls {
-        flex: 0 0 auto;
-        margin: 5px 0 2px;
-        gap: 6px;
-    }
-
-    .action {
-        padding: 5px 12px;
-        font-size: clamp(11px, 2.5vh, 15px);
-    }
-
-    .message {
-        flex: 0 0 auto;
-        min-height: 16px;
-        margin: 0;
-        font-size: clamp(10px, 2.3vh, 15px);
-    }
-
-    .camera-box {
-        width: clamp(65px, 15vh, 100px);
-        right: 6px;
-        bottom: 6px;
-    }
-
-    .overlay {
-        padding: 5px;
-    }
-
-    .overlay-card {
-        padding: 10px 15px;
-    }
-}
-
-  .scene-object {
-    width: clamp(75px, 13vh, 115px);
-    height: clamp(85px, 21vh, 125px);
-}
-
-.scene-object .emoji {
-    font-size: clamp(44px, 10vh, 68px);
-}
-
-.scene-object .object-label {
-    font-size: clamp(12px, 2.5vh, 16px);
-    padding: 2px 7px;
-}
-  
 </style>
 </head>
 
@@ -733,7 +420,6 @@ button, input { font-family: inherit; }
   </section>
 
   <section class="scene" id="scene">
-
     <div class="sun">☀️</div>
     <div class="cloud one">☁️</div>
     <div class="cloud two">☁️</div>
@@ -743,7 +429,6 @@ button, input { font-family: inherit; }
     <div class="path"></div>
     <div class="fence"></div>
 
-    <!-- Farm objects -->
     <button class="scene-object" data-object="cow"
       style="left:8%;top:52%">
       <span class="emoji">🐄</span>
@@ -800,34 +485,19 @@ button, input { font-family: inherit; }
         </button>
       </div>
     </div>
-
   </section>
 
   <div class="controls">
-
-    <button class="action" id="fullscreenButton">
-      ⛶ TV Full Screen
-    </button>
-    
-    <button class="action" id="cameraButton">
-      📷 கேமராவை தொடங்கு
-    </button>
-
-    <button class="action secondary" id="restartButton">
-      மீண்டும் விளையாடு
-    </button>
+    <button class="action home" id="homeButton">⌂ முகப்பு</button>
+    <button class="action secondary" id="restartButton">↻ மீண்டும்</button>
   </div>
 
-  <div class="message" id="message">
-    விளையாடத் தயாரா?
-  </div>
-
+  <div class="message" id="message">விளையாடத் தயாரா?</div>
 </main>
 
 <div class="camera-box" id="cameraBox">
   <video id="cameraVideo" autoplay playsinline muted></video>
   <canvas id="cameraCanvas"></canvas>
-  <div class="camera-label">கை அசைவு</div>
 </div>
 
 <script>
@@ -844,8 +514,6 @@ let currentIndex = 0;
 let score = 0;
 let gameRunning = false;
 let roundFinished = false;
-let pointerX = 0;
-let pointerY = 0;
 let lastHitTime = 0;
 let advancing = false;
 
@@ -855,21 +523,24 @@ const fingerPointer = document.getElementById("fingerPointer");
 const questionText = document.getElementById("questionText");
 const message = document.getElementById("message");
 
-document.getElementById("fullscreenButton")
-  .addEventListener("click", async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-
-        if (screen.orientation?.lock) {
-          await screen.orientation.lock("landscape");
-        }
-      }
-    } catch (error) {
-      console.log("Fullscreen or orientation lock unavailable:", error);
-      alert("Please rotate your phone horizontally.");
+async function enterFullscreen() {
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
     }
-  });
+  } catch (error) {
+    console.log("Fullscreen unavailable:", error);
+  }
+
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock("landscape");
+    }
+  } catch (error) {
+    console.log("Orientation lock unavailable:", error);
+  }
+}
+
 function speakAndWait(text) {
   return new Promise(resolve => {
     if (!("speechSynthesis" in window)) {
@@ -891,7 +562,7 @@ function speakAndWait(text) {
     speechSynthesis.speak(utterance);
   });
 }
-  
+
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
 
@@ -916,38 +587,64 @@ function showQuestion() {
   const item = objects[currentIndex];
 
   questionText.textContent = item.name;
-  message.textContent = playerName + "! " + item.name + " எங்கே இருக்கிறது?";
+  message.textContent =
+    playerName + "! " + item.name + " எங்கே இருக்கிறது?";
 
   document.querySelectorAll(".scene-object").forEach(element => {
     element.classList.remove("found", "target", "wrong");
+
     if (element.dataset.object === item.id) {
       element.classList.add("target");
     }
   });
 
-  speak(playerName + "! " + item.voice + " எங்கே இருக்கிறது? கண்டுபிடி!");
+  speak(
+    playerName + "! " + item.voice +
+    " எங்கே இருக்கிறது? கண்டுபிடி!"
+  );
 }
 
-function startGame() {
-  const name = document.getElementById("playerName").value.trim();
+async function startGame() {
+  const nameInput = document.getElementById("playerName");
+  const name = nameInput.value.trim();
 
   if (!name) {
-    document.getElementById("playerName").focus();
+    nameInput.focus();
     message.textContent = "முதலில் உன் பெயரை எழுதவும்.";
     speak("முதலில் உன் பெயரைச் சொல்லு.");
     return;
   }
 
   playerName = name;
-  currentIndex = 0;
-  score = 0;
+
+  message.textContent = "விளையாட்டு தயாராகிறது...";
+
+  // Fullscreen and camera are started from the Play button.
+  await enterFullscreen();
+
+  let cameraReady = false;
+
+  if (window.startMotionCamera) {
+    cameraReady = await window.startMotionCamera();
+  }
+
   gameRunning = true;
   roundFinished = false;
   advancing = false;
+  currentIndex = 0;
+  score = 0;
+  lastHitTime = 0;
 
   overlay.classList.add("hidden");
+  fingerPointer.style.display = "none";
+
   updateDisplay();
   showQuestion();
+
+  if (!cameraReady) {
+    message.textContent =
+      "தொடுதிரையைப் பயன்படுத்தியும் விளையாடலாம்!";
+  }
 }
 
 async function findObject(id) {
@@ -977,27 +674,23 @@ async function findObject(id) {
     message.textContent =
       "அருமை " + playerName + "! சரியாகக் கண்டுபிடித்தாய்!";
 
-    // First finish the success voice
     await speakAndWait(
       "அருமை " + playerName + "! இது " +
       requested.voice + "! மிக நன்றாகக் கண்டுபிடித்தாய்!"
     );
 
-    // Check whether all objects are found
     if (currentIndex >= objects.length) {
       advancing = false;
       finishGame();
       return;
     }
 
-    // Small pause before the next question
     await new Promise(resolve => setTimeout(resolve, 800));
 
     if (gameRunning) {
       advancing = false;
       showQuestion();
     }
-
   } else {
     lastHitTime = now;
 
@@ -1017,6 +710,10 @@ function finishGame() {
   gameRunning = false;
   roundFinished = true;
 
+  if (window.stopMotionCamera) {
+    window.stopMotionCamera();
+  }
+
   questionText.textContent = "முடிந்தது!";
   message.textContent = "வாழ்த்துகள் " + playerName + "!";
 
@@ -1025,6 +722,7 @@ function finishGame() {
   });
 
   overlay.classList.remove("hidden");
+
   document.getElementById("overlayTitle").textContent =
     "அற்புதம் " + playerName + "!";
 
@@ -1035,7 +733,8 @@ function finishGame() {
     score;
 
   document.getElementById("playerName").style.display = "none";
-  document.getElementById("startButton").textContent = "மீண்டும் விளையாடு";
+  document.getElementById("startButton").textContent =
+    "மீண்டும் விளையாடு";
 
   speak(
     "வாழ்த்துகள் " + playerName +
@@ -1043,7 +742,7 @@ function finishGame() {
   );
 }
 
-function resetGame() {
+function resetGame(restartImmediately = false) {
   gameRunning = false;
   roundFinished = false;
   currentIndex = 0;
@@ -1060,55 +759,95 @@ function resetGame() {
 
   updateDisplay();
 
+  fingerPointer.style.display = "none";
+
+  if (restartImmediately && playerName) {
+    document.getElementById("playerName").value = playerName;
+    document.getElementById("playerName").style.display = "none";
+
+    overlay.classList.add("hidden");
+
+    gameRunning = true;
+    showQuestion();
+    return;
+  }
+
   overlay.classList.remove("hidden");
+
   document.getElementById("overlayTitle").textContent =
     "காட்சியில் கண்டுபிடி!";
 
   document.getElementById("overlayEmoji").textContent = "🐄";
+
   document.getElementById("overlayText").textContent =
     "பண்ணையில் உள்ள பொருட்களைக் கண்டுபிடிப்போம்!";
 
   document.getElementById("playerName").style.display = "block";
-  document.getElementById("playerName").value = "";
   document.getElementById("startButton").textContent = "விளையாடலாம்!";
 }
 
 document.getElementById("startButton").addEventListener("click", () => {
-  if (roundFinished) resetGame();
+  if (roundFinished) {
+    document.getElementById("playerName").style.display = "block";
+  }
+
   startGame();
 });
 
 document.getElementById("restartButton").addEventListener("click", () => {
-  resetGame();
-  speak("மீண்டும் விளையாடலாம்!");
+  if (playerName && playerName !== "நண்பா") {
+    resetGame(true);
+  } else {
+    resetGame(false);
+  }
 });
 
-// Direct touch and mouse selection.
+document.getElementById("homeButton").addEventListener("click", () => {
+  gameRunning = false;
+  advancing = false;
+
+  if (window.stopMotionCamera) {
+    window.stopMotionCamera();
+  }
+
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+
+  if (screen.orientation && screen.orientation.unlock) {
+    screen.orientation.unlock();
+  }
+
+  speechSynthesis.cancel();
+
+  resetGame(false);
+  message.textContent = "விளையாடத் தயாரா?";
+});
+
+// Touch and mouse selection backup.
 document.querySelectorAll(".scene-object").forEach(element => {
   element.addEventListener("pointerdown", event => {
     event.preventDefault();
-    if (gameRunning) findObject(element.dataset.object);
+
+    if (gameRunning) {
+      findObject(element.dataset.object);
+    }
   });
 });
 
-// Finger pointer coordinates are sent by MediaPipe.
+// MediaPipe sends normalized fingertip coordinates.
 function movePointer(x, y) {
   if (!gameRunning) return;
 
   const rect = scene.getBoundingClientRect();
 
-  pointerX = x * rect.width;
-  pointerY = y * rect.height;
+  const pointerX = x * rect.width;
+  const pointerY = y * rect.height;
 
   fingerPointer.style.display = "block";
   fingerPointer.style.left = pointerX + "px";
   fingerPointer.style.top = pointerY + "px";
 
-  fingerPointer.style.left =
-    (pointerX + rect.left - rect.left) + "px";
-  fingerPointer.style.top = pointerY + "px";
-
-  // Find which object the fingertip is over.
   const elements = document.querySelectorAll(".scene-object");
 
   for (const element of elements) {
@@ -1131,11 +870,8 @@ window.addEventListener("motionplay-handmove", event => {
   movePointer(event.detail.x, event.detail.y);
 });
 
-// Touch/mouse movement backup.
 scene.addEventListener("pointermove", event => {
-  if (!gameRunning || event.pointerType === "mouse") {
-    if (!gameRunning) return;
-  }
+  if (!gameRunning || event.pointerType === "mouse") return;
 
   const rect = scene.getBoundingClientRect();
 
@@ -1158,17 +894,19 @@ import {
 const video = document.getElementById("cameraVideo");
 const canvas = document.getElementById("cameraCanvas");
 const cameraBox = document.getElementById("cameraBox");
-const cameraButton = document.getElementById("cameraButton");
 const ctx = canvas.getContext("2d");
 
 let handLandmarker = null;
 let cameraStream = null;
 let detecting = false;
 let lastVideoTime = -1;
+let animationId = null;
 
-async function startCamera() {
+async function startMotionCamera() {
   try {
-    cameraButton.textContent = "கேமரா தொடங்குகிறது...";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("இந்த உலாவியில் கேமரா வசதி இல்லை.");
+    }
 
     if (!handLandmarker) {
       const vision = await FilesetResolver.forVisionTasks(
@@ -1204,90 +942,84 @@ async function startCamera() {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
 
-    cameraBox.style.display = "block";
+    cameraBox.style.display = "none";
     detecting = true;
-
-    cameraButton.textContent = "✓ கேமரா இயங்குகிறது";
+    lastVideoTime = -1;
 
     detectHands();
 
-    speak("கேமரா தயாராக உள்ளது. உங்கள் விரலை அசைக்கவும்.");
+    return true;
 
   } catch (error) {
-    console.error(error);
-    cameraButton.textContent = "மீண்டும் கேமராவை தொடங்கு";
-    alert("கேமரா பிழை: " + error.message);
+    console.error("Camera startup error:", error);
+    stopMotionCamera();
+    return false;
   }
 }
 
 function detectHands() {
   if (!detecting) return;
 
-  if (video.readyState >= 2 &&
-      video.currentTime !== lastVideoTime) {
-
+  if (
+    video.readyState >= 2 &&
+    video.currentTime !== lastVideoTime &&
+    handLandmarker
+  ) {
     lastVideoTime = video.currentTime;
 
-    const results = handLandmarker.detectForVideo(
-      video,
-      performance.now()
-    );
+    try {
+      const results = handLandmarker.detectForVideo(
+        video,
+        performance.now()
+      );
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (results.landmarks && results.landmarks.length > 0) {
-      const hand = results.landmarks[0];
-      const tip = hand[8];
+      if (results.landmarks && results.landmarks.length > 0) {
+        const hand = results.landmarks[0];
+        const tip = hand[8];
 
-      ctx.fillStyle = "#42e66b";
-
-      for (const point of hand) {
-        ctx.beginPath();
-        ctx.arc(
-          point.x * canvas.width,
-          point.y * canvas.height,
-          4,
-          0,
-          Math.PI * 2
+        // Mirror the front camera coordinates.
+        window.dispatchEvent(
+          new CustomEvent("motionplay-handmove", {
+            detail: {
+              x: 1 - tip.x,
+              y: tip.y
+            }
+          })
         );
-        ctx.fill();
       }
-
-      ctx.fillStyle = "#ff3030";
-      ctx.beginPath();
-      ctx.arc(
-        tip.x * canvas.width,
-        tip.y * canvas.height,
-        10,
-        0,
-        Math.PI * 2
-      );
-      ctx.fill();
-
-      // Mirror front camera movement.
-      window.dispatchEvent(
-        new CustomEvent("motionplay-handmove", {
-          detail: {
-            x: 1 - tip.x,
-            y: tip.y
-          }
-        })
-      );
+    } catch (error) {
+      console.error("Hand detection error:", error);
     }
   }
 
-  requestAnimationFrame(detectHands);
+  animationId = requestAnimationFrame(detectHands);
 }
 
-cameraButton.addEventListener("click", startCamera);
-
-window.addEventListener("beforeunload", () => {
+function stopMotionCamera() {
   detecting = false;
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
 
   if (cameraStream) {
     cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
   }
-});
+
+  video.srcObject = null;
+  cameraBox.style.display = "none";
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// Make the camera functions available to the main game script.
+window.startMotionCamera = startMotionCamera;
+window.stopMotionCamera = stopMotionCamera;
+
+window.addEventListener("beforeunload", stopMotionCamera);
 </script>
 
 </body>
