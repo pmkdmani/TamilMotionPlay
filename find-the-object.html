@@ -473,6 +473,11 @@ button, input { font-family: inherit; }
   </section>
 
   <div class="controls">
+
+    <button class="action" id="fullscreenButton">
+      ⛶ TV Full Screen
+    </button>
+    
     <button class="action" id="cameraButton">
       📷 கேமராவை தொடங்கு
     </button>
@@ -518,6 +523,22 @@ const fingerPointer = document.getElementById("fingerPointer");
 const questionText = document.getElementById("questionText");
 const message = document.getElementById("message");
 
+document.getElementById("fullscreenButton")
+  .addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+
+        if (screen.orientation?.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      }
+    } catch (error) {
+      console.log("Fullscreen or orientation lock unavailable:", error);
+      alert("Please rotate your phone horizontally.");
+    }
+  });
+  
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
 
