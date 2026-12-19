@@ -70,9 +70,20 @@
 
     <script>
         function startGame() {
-            document.getElementById("message").textContent =
-                "அ எழுத்தை தேட தயாராகுங்கள்!";
-        }
+    document.getElementById("message").textContent =
+        "அ எழுத்தை தேட தயாராகுங்கள்!";
+
+    const speech = new SpeechSynthesisUtterance(
+        "விளையாட தயாரா? அ எழுத்தை தேடுங்கள்!"
+    );
+
+    speech.lang = "ta-IN";
+    speech.rate = 0.8;
+    speech.pitch = 1.2;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speech);
+}
     </script>
 
 </body>
