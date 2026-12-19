@@ -3,1024 +3,1273 @@
 <html lang="ta">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#eaf5ff">
-<title>MotionPlay - காட்சியில் கண்டுபிடி</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#dff5ed">
+<title>MotionPlay - Find the Object</title>
 
 <style>
-* { box-sizing: border-box; }
+:root {
+    --ink: #25443c;
+    --green: #3c9674;
+    --yellow: #ffe7a3;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
 
 html, body {
-  margin: 0;
-  width: 100%;
-  min-height: 100%;
-  font-family: "Noto Sans Tamil", "Latha", sans-serif;
-  color: #24445c;
-  background: #eaf5ff;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Noto Sans Tamil", "Arial", sans-serif;
+    color: var(--ink);
+    background: #dff5ed;
 }
 
-button, input { font-family: inherit; }
-
-.app {
-  width: 100%;
-  max-width: 1500px;
-  height: 100dvh;
-  margin: auto;
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+button, input {
+    font: inherit;
 }
 
-.header {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 7px;
+button {
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
 }
 
-.brand {
-  font-size: clamp(17px, 3.5vh, 28px);
-  font-weight: 900;
-  color: #286b91;
+#app {
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
 }
 
-.stats {
-  display: flex;
-  gap: 7px;
-}
-
-.stat {
-  min-width: 75px;
-  padding: 4px 10px;
-  border-radius: 13px;
-  text-align: center;
-  background: white;
-  border: 2px solid #d5e9f7;
-}
-
-.stat small {
-  display: block;
-  color: #71899a;
-  font-size: clamp(9px, 1.8vh, 12px);
-}
-
-.stat strong {
-  font-size: clamp(15px, 3.5vh, 22px);
-  color: #286b91;
-}
-
-.question {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  margin-bottom: 7px;
-  text-align: center;
-  border: 2px solid #d5e9f7;
-  border-radius: 15px;
-  background: white;
-}
-
-.question small {
-  display: block;
-  color: #71899a;
-  font-size: clamp(10px, 2vh, 13px);
-}
-
-.question strong {
-  display: block;
-  color: #236b9c;
-  font-size: clamp(19px, 4vh, 30px);
-  line-height: 1.2;
-}
-
-.scene {
-  position: relative;
-  flex: 1 1 0;
-  width: 100%;
-  min-height: 0;
-  overflow: hidden;
-  border: 4px solid white;
-  border-radius: 22px;
-  background: linear-gradient(
-    to bottom,
-    #9edaff 0%,
-    #d8f1ff 65%,
-    #a8d98c 65%,
-    #8fc477 100%
-  );
-  box-shadow: 0 5px 20px #315b7b20;
-  touch-action: none;
-}
-
-.sun {
-  position: absolute;
-  top: 5%;
-  right: 9%;
-  font-size: clamp(28px, 7vh, 50px);
-}
-
-.cloud {
-  position: absolute;
-  font-size: clamp(24px, 6vh, 40px);
-  opacity: .85;
-}
-
-.cloud.one { top: 8%; left: 12%; }
-.cloud.two { top: 18%; left: 47%; }
-
-.hill {
-  position: absolute;
-  bottom: 25%;
-  width: 65%;
-  height: 23%;
-  background: #9ccc83;
-  border-radius: 50%;
-}
-
-.hill.left { left: -20%; }
-.hill.right { right: -20%; background: #85bd76; }
-
-.path {
-  position: absolute;
-  bottom: -18%;
-  left: 34%;
-  width: 34%;
-  height: 48%;
-  background: #e9d4a7;
-  border-radius: 50%;
-}
-
-.fence {
-  position: absolute;
-  bottom: 24%;
-  left: 0;
-  width: 100%;
-  height: 5px;
-  background: #bd8955;
-  box-shadow: 0 20px #bd8955;
-}
-
-.fence::before {
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 40px;
-  top: -15px;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 8%,
-    #bd8955 8% 9%,
-    transparent 9% 17%
-  );
-}
-
-.scene-object {
-  position: absolute;
-  z-index: 3;
-  width: clamp(65px, 13vh, 115px);
-  height: clamp(75px, 21vh, 125px);
-  padding: 2px;
-  border: 3px solid transparent;
-  border-radius: 18px;
-  background: #ffffff40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform .15s, background .15s;
-}
-
-.scene-object .emoji {
-  font-size: clamp(38px, 10vh, 68px);
-  line-height: 1.2;
-  pointer-events: none;
-}
-
-.scene-object .object-label {
-  font-size: clamp(11px, 2.5vh, 16px);
-  font-weight: bold;
-  color: #35566c;
-  background: #ffffffdf;
-  border-radius: 8px;
-  padding: 2px 7px;
-  pointer-events: none;
-}
-
-.scene-object.found {
-  background: #c9f4d8;
-  border-color: #42a96b;
-  transform: scale(1.06);
-}
-
-.scene-object.target {
-  background: #ffffff50;
-}
-
-.scene-object:focus { outline: none; }
-
-.scene-object.wrong {
-  animation: wrong .25s ease;
-}
-
-@keyframes wrong {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-
-#fingerPointer {
-  position: absolute;
-  z-index: 8;
-  width: 28px;
-  height: 28px;
-  border: 4px solid white;
-  border-radius: 50%;
-  background: #ff5151;
-  box-shadow: 0 2px 8px #3338;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  display: none;
-}
-
-.controls {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin: 6px 0 3px;
-}
-
-.action {
-  border: 0;
-  border-radius: 13px;
-  padding: 8px 17px;
-  background: #287bb5;
-  color: white;
-  font-size: clamp(12px, 2.5vh, 17px);
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 3px #1e5e8d;
-}
-
-.action.secondary {
-  color: #28618a;
-  background: #d9edfa;
-  box-shadow: 0 3px #b9d8eb;
-}
-
-.action.home {
-  background: #f4dca7;
-  color: #76501c;
-  box-shadow: 0 3px #d8bd82;
-}
-
-.message {
-  flex: 0 0 auto;
-  min-height: 19px;
-  margin: 0;
-  text-align: center;
-  font-size: clamp(11px, 2.5vh, 16px);
-  font-weight: bold;
-  color: #397c58;
-}
-
-.camera-box {
-  position: fixed;
-  z-index: 20;
-  right: 8px;
-  bottom: 8px;
-  width: 100px;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  display: none;
-  border: 2px solid white;
-  border-radius: 12px;
-  background: #18324b;
-  box-shadow: 0 4px 15px #0004;
-}
-
-.camera-box video,
-.camera-box canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-}
+/* Welcome screen */
 
 .overlay {
-  position: absolute;
-  z-index: 10;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 10px;
-  background: #eaf5ffed;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: linear-gradient(135deg, #dff5ed, #fff4d6);
 }
 
-.overlay-card {
-  width: min(440px, 95%);
-  padding: clamp(12px, 3vh, 25px);
-  text-align: center;
-  background: white;
-  border: 3px solid #cde4f4;
-  border-radius: 22px;
-  box-shadow: 0 6px 20px #315b7b20;
+.panel {
+    width: min(520px, 95%);
+    background: rgba(255,255,255,.94);
+    border-radius: 28px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 12px 35px #527b6b25;
 }
 
-.overlay-title {
-  font-size: clamp(20px, 4vh, 31px);
-  font-weight: 900;
-  color: #286b91;
+.logo {
+    font-size: clamp(42px, 8vw, 76px);
+    margin-bottom: 5px;
 }
 
-.overlay-emoji {
-  font-size: clamp(42px, 8vh, 70px);
-  margin: 5px;
+.panel h1 {
+    margin: 5px 0;
+    font-size: clamp(25px, 5vw, 38px);
+    color: #347f66;
 }
 
-.overlay-text {
-  font-size: clamp(13px, 2.5vh, 17px);
-  line-height: 1.5;
-  color: #698398;
-  margin-bottom: 10px;
+.panel p {
+    margin: 8px 0 20px;
+    line-height: 1.7;
 }
 
-#playerName {
-  width: 100%;
-  padding: 9px;
-  margin: 5px 0 12px;
-  border: 2px solid #c9e2f6;
-  border-radius: 12px;
-  text-align: center;
-  font-size: 18px;
+.name-input {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #b9ddce;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 19px;
+    outline: none;
+    margin-bottom: 14px;
+    background: #f8fffb;
 }
 
-.hidden { display: none !important; }
+.primary-btn {
+    background: #3c9674;
+    color: white;
+    border-radius: 16px;
+    padding: 14px 28px;
+    font-size: 20px;
+    font-weight: bold;
+    box-shadow: 0 5px 0 #287356;
+}
+
+.primary-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #287356;
+}
+
+/* Header */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    min-height: 54px;
+    background: rgba(255,255,255,.85);
+    z-index: 2;
+}
+
+.top-left, .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.small-btn {
+    background: white;
+    color: #315e4d;
+    border: 2px solid #d1e8dd;
+    border-radius: 12px;
+    padding: 8px 13px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.status {
+    font-size: clamp(12px, 2vw, 17px);
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.score {
+    background: #fff0bd;
+    padding: 7px 12px;
+    border-radius: 12px;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+/* Target prompt */
+
+.prompt-area {
+    z-index: 2;
+    text-align: center;
+    padding: 5px 8px 8px;
+    background: rgba(255,255,255,.48);
+}
+
+.prompt-label {
+    font-size: clamp(13px, 2vw, 17px);
+}
+
+.target-text {
+    font-size: clamp(20px, 4vw, 31px);
+    font-weight: bold;
+    color: #286d54;
+    margin-top: 2px;
+}
+
+.progress-track {
+    width: min(360px, 70%);
+    height: 8px;
+    margin: 7px auto 0;
+    background: #d3e8dc;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #55ad81;
+    border-radius: 20px;
+    transition: width .3s;
+}
+
+/* Scene */
+
+.scene {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px;
+    transition: background .5s;
+}
+
+/* Each level has a different scene */
+
+.scene.farm {
+    background: linear-gradient(#bfe9ff 0%, #e2f7d2 57%, #a9d98c 100%);
+}
+
+.scene.animals {
+    background: linear-gradient(#d8e8ff, #e7e0ff 55%, #c7e5c4);
+}
+
+.scene.fruits {
+    background: linear-gradient(#fff0c9, #f9d9b6 55%, #c6e8a6);
+}
+
+.scene.vegetables {
+    background: linear-gradient(#d8f2d0, #bce6b5 55%, #9ed28e);
+}
+
+.scene.home {
+    background: linear-gradient(#ffe9d8, #f9d8c7 55%, #eac8b2);
+}
+
+.scene.vehicles {
+    background: linear-gradient(#ccecff, #e9f5ff 55%, #b9c9d2);
+}
+
+.scene.birds {
+    background: linear-gradient(#bdeaff, #e0f5ff 60%, #c8e6bc);
+}
+
+.scene.ocean {
+    background: linear-gradient(#b4edff, #70c9e8 55%, #4aaccb);
+}
+
+.scene.nature {
+    background: linear-gradient(#c9edc4, #e5f2c4 55%, #a7d38e);
+}
+
+.scene.school {
+    background: linear-gradient(#ffe8bd, #f8d7a9 55%, #d5e9c0);
+}
+
+.scene-decoration {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 12px 5%;
+    opacity: .35;
+    font-size: clamp(24px, 5vw, 45px);
+}
+
+/* Object grid */
+
+.object-grid {
+    width: min(1050px, 100%);
+    height: 100%;
+    max-height: 440px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: clamp(5px, 1.5vw, 14px);
+    position: relative;
+    z-index: 1;
+}
+
+.object-card {
+    min-width: 0;
+    min-height: 0;
+    background: rgba(255,255,255,.83);
+    border: 3px solid rgba(255,255,255,.9);
+    border-radius: clamp(12px, 2vw, 22px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: 0 4px 10px #315d4b1c;
+    transition: transform .15s, background .2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.object-card:active {
+    transform: scale(.94);
+}
+
+.object-emoji {
+    font-size: clamp(30px, 6vw, 65px);
+    line-height: 1.2;
+}
+
+.object-name {
+    font-size: clamp(11px, 2vw, 17px);
+    font-weight: bold;
+    color: #315e4d;
+}
+
+.object-card.found {
+    opacity: .55;
+    background: #d9f6df;
+    border-color: #60b67e;
+}
+
+.object-card.found::after {
+    content: "✓";
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    font-size: 23px;
+    font-weight: bold;
+    color: #278c50;
+}
+
+.object-card.target-hover {
+    border-color: #f5bd42;
+    transform: scale(1.04);
+    box-shadow: 0 0 0 4px #ffdf83;
+}
+
+/* Hand pointer */
+
+#handPointer {
+    position: fixed;
+    width: 35px;
+    height: 35px;
+    border: 4px solid #ff9e36;
+    background: #fff7d5aa;
+    border-radius: 50%;
+    z-index: 15;
+    pointer-events: none;
+    display: none;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 12px #ff9e36;
+}
+
+#handPointer.active {
+    display: block;
+}
+
+#handPointer::after {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    background: #ff9e36;
+}
+
+/* Footer */
+
+.footer {
+    min-height: 34px;
+    padding: 5px 10px;
+    text-align: center;
+    background: rgba(255,255,255,.75);
+    font-size: 12px;
+    color: #517467;
+}
+
+/* Completion */
+
+.complete-icon {
+    font-size: 65px;
+}
+
+#completionOverlay {
+    display: none;
+}
+
+#completionOverlay .panel {
+    max-width: 470px;
+}
+
+#completionMessage {
+    font-size: 22px;
+    font-weight: bold;
+    color: #347f66;
+    margin: 12px 0;
+}
+
+/* Small screens */
+
+@media (max-width: 600px) {
+    .topbar {
+        padding: 5px 7px;
+        min-height: 45px;
+    }
+
+    .small-btn {
+        padding: 6px 9px;
+        font-size: 12px;
+    }
+
+    .score {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+
+    .object-grid {
+        gap: 5px;
+    }
+
+    .object-card {
+        border-width: 2px;
+        border-radius: 11px;
+    }
+
+    .object-name {
+        font-size: clamp(9px, 2.2vw, 14px);
+    }
+}
 
 @media (orientation: portrait) {
-  .app {
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-    padding: 10px;
-  }
+    .object-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+        max-height: none;
+        max-width: 520px;
+    }
 
-  .scene {
-    flex: none;
-    height: 58svh;
-    min-height: 390px;
-  }
+    .object-emoji {
+        font-size: clamp(25px, 7vw, 48px);
+    }
 
-  .scene-object {
-    width: 85px;
-    height: 100px;
-  }
-
-  .scene-object .emoji { font-size: 48px; }
-
-  .controls { margin-top: 10px; }
+    .object-name {
+        font-size: 12px;
+    }
 }
 </style>
 </head>
 
 <body>
-<main class="app">
+<div id="app">
 
-  <header class="header">
-    <div class="brand">🌈 காட்சியில் கண்டுபிடி</div>
-
-    <div class="stats">
-      <div class="stat">
-        <small>மதிப்பெண்</small>
-        <strong id="score">0</strong>
-      </div>
-      <div class="stat">
-        <small>முன்னேற்றம்</small>
-        <strong id="progress">0 / 5</strong>
-      </div>
+    <!-- Welcome screen -->
+    <div class="overlay" id="welcomeOverlay">
+        <div class="panel">
+            <div class="logo">🔎🌈</div>
+            <h1>காட்சியில் கண்டுபிடி!</h1>
+            <p>
+                ஒவ்வொரு காட்சியிலும் உள்ள பொருட்களைக் கண்டுபிடிப்போம்!<br>
+                Let's find the objects!
+            </p>
+            <input
+                id="playerName"
+                class="name-input"
+                type="text"
+                maxlength="20"
+                placeholder="உங்கள் பெயர் / Your name"
+                autocomplete="off">
+            <br>
+            <button class="primary-btn" id="startBtn">
+                விளையாடலாம்! ▶
+            </button>
+            <p style="font-size:12px;color:#668578;margin-bottom:0">
+                10 நிலைகள் • 100 பொருட்கள்
+            </p>
+        </div>
     </div>
-  </header>
 
-  <section class="question">
-    <small>கண்டுபிடிக்க வேண்டிய பொருள்</small>
-    <strong id="questionText">தயாரா?</strong>
-  </section>
-
-  <section class="scene" id="scene">
-    <div class="sun">☀️</div>
-    <div class="cloud one">☁️</div>
-    <div class="cloud two">☁️</div>
-
-    <div class="hill left"></div>
-    <div class="hill right"></div>
-    <div class="path"></div>
-    <div class="fence"></div>
-
-    <button class="scene-object" data-object="cow"
-      style="left:8%;top:52%">
-      <span class="emoji">🐄</span>
-      <span class="object-label">பசு</span>
-    </button>
-
-    <button class="scene-object" data-object="tree"
-      style="left:76%;top:23%">
-      <span class="emoji">🌳</span>
-      <span class="object-label">மரம்</span>
-    </button>
-
-    <button class="scene-object" data-object="chicken"
-      style="left:42%;top:65%">
-      <span class="emoji">🐓</span>
-      <span class="object-label">கோழி</span>
-    </button>
-
-    <button class="scene-object" data-object="house"
-      style="left:43%;top:22%">
-      <span class="emoji">🏠</span>
-      <span class="object-label">வீடு</span>
-    </button>
-
-    <button class="scene-object" data-object="flower"
-      style="left:76%;top:63%">
-      <span class="emoji">🌻</span>
-      <span class="object-label">பூ</span>
-    </button>
-
-    <div id="fingerPointer"></div>
-
-    <div class="overlay" id="overlay">
-      <div class="overlay-card">
-        <div class="overlay-title" id="overlayTitle">
-          காட்சியில் கண்டுபிடி!
+    <!-- Game header -->
+    <div class="topbar">
+        <div class="top-left">
+            <button class="small-btn" id="homeBtn">⌂ Home</button>
+            <div class="status" id="levelStatus">Level 1 / 10</div>
         </div>
 
-        <div class="overlay-emoji" id="overlayEmoji">🐄</div>
-
-        <div class="overlay-text" id="overlayText">
-          பண்ணையில் உள்ள பொருட்களைக் கண்டுபிடிப்போம்!
+        <div class="top-right">
+            <div class="score">⭐ <span id="score">0</span></div>
+            <button class="small-btn" id="resetBtn">↻ Reset</button>
         </div>
-
-        <input
-          id="playerName"
-          type="text"
-          maxlength="20"
-          autocomplete="off"
-          placeholder="உன் பெயரை எழுதவும்">
-
-        <button class="action" id="startButton">
-          விளையாடலாம்!
-        </button>
-      </div>
     </div>
-  </section>
 
-  <div class="controls">
-    <button class="action home" id="homeButton">⌂ முகப்பு</button>
-    <button class="action secondary" id="restartButton">↻ மீண்டும்</button>
-  </div>
+    <!-- Question -->
+    <div class="prompt-area">
+        <div class="prompt-label" id="promptLabel">
+            இந்தப் பொருளைக் கண்டுபிடி
+        </div>
+        <div class="target-text" id="targetText">
+            🐄 பசு
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="prompt-label" id="objectStatus">
+            Object 1 / 10
+        </div>
+    </div>
 
-  <div class="message" id="message">விளையாடத் தயாரா?</div>
-</main>
+    <!-- Scene -->
+    <div class="scene farm" id="scene">
+        <div class="scene-decoration" id="sceneDecoration">
+            <span>☀️</span><span>☁️</span><span>🌳</span>
+        </div>
+        <div class="object-grid" id="objectGrid"></div>
+    </div>
 
-<div class="camera-box" id="cameraBox">
-  <video id="cameraVideo" autoplay playsinline muted></video>
-  <canvas id="cameraCanvas"></canvas>
+    <div class="footer" id="footer">
+        MotionPlay • Find the Object
+    </div>
+
+    <!-- Finger pointer -->
+    <div id="handPointer"></div>
+
+    <!-- Level completion -->
+    <div class="overlay" id="completionOverlay">
+        <div class="panel">
+            <div class="complete-icon" id="completeIcon">🎉</div>
+            <h1 id="completeTitle">அருமை!</h1>
+            <div id="completionMessage">
+                நிலை முடிந்தது!
+            </div>
+            <p id="completionDescription">
+                அடுத்த காட்சிக்குச் செல்லலாம்!
+            </p>
+            <button class="primary-btn" id="nextBtn">
+                அடுத்த நிலை ▶
+            </button>
+        </div>
+    </div>
+
+    <video id="cameraVideo" autoplay playsinline muted
+        style="display:none"></video>
 </div>
 
-<script>
-const objects = [
-  { id: "cow", name: "பசு", voice: "பசு" },
-  { id: "tree", name: "மரம்", voice: "மரம்" },
-  { id: "chicken", name: "கோழி", voice: "கோழி" },
-  { id: "house", name: "வீடு", voice: "வீடு" },
-  { id: "flower", name: "பூ", voice: "பூ" }
-];
-
-let playerName = "நண்பா";
-let currentIndex = 0;
-let score = 0;
-let gameRunning = false;
-let roundFinished = false;
-let lastHitTime = 0;
-let advancing = false;
-
-const scene = document.getElementById("scene");
-const overlay = document.getElementById("overlay");
-const fingerPointer = document.getElementById("fingerPointer");
-const questionText = document.getElementById("questionText");
-const message = document.getElementById("message");
-
-async function enterFullscreen() {
-  try {
-    if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen();
-    }
-  } catch (error) {
-    console.log("Fullscreen unavailable:", error);
-  }
-
-  try {
-    if (screen.orientation && screen.orientation.lock) {
-      await screen.orientation.lock("landscape");
-    }
-  } catch (error) {
-    console.log("Orientation lock unavailable:", error);
-  }
-}
-
-function speakAndWait(text) {
-  return new Promise(resolve => {
-    if (!("speechSynthesis" in window)) {
-      resolve();
-      return;
-    }
-
-    speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "ta-IN";
-    utterance.rate = 0.75;
-    utterance.pitch = 1.3;
-    utterance.volume = 1;
-
-    utterance.onend = resolve;
-    utterance.onerror = resolve;
-
-    speechSynthesis.speak(utterance);
-  });
-}
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-
-  speechSynthesis.cancel();
-
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = "ta-IN";
-  speech.rate = 0.75;
-  speech.pitch = 1.3;
-  speech.volume = 1;
-
-  speechSynthesis.speak(speech);
-}
-
-function updateDisplay() {
-  document.getElementById("score").textContent = score;
-  document.getElementById("progress").textContent =
-    currentIndex + " / " + objects.length;
-}
-
-function showQuestion() {
-  const item = objects[currentIndex];
-
-  questionText.textContent = item.name;
-  message.textContent =
-    playerName + "! " + item.name + " எங்கே இருக்கிறது?";
-
-  document.querySelectorAll(".scene-object").forEach(element => {
-    element.classList.remove("found", "target", "wrong");
-
-    if (element.dataset.object === item.id) {
-      element.classList.add("target");
-    }
-  });
-
-  speak(
-    playerName + "! " + item.voice +
-    " எங்கே இருக்கிறது? கண்டுபிடி!"
-  );
-}
-
-async function startGame() {
-  const nameInput = document.getElementById("playerName");
-  const name = nameInput.value.trim();
-
-  if (!name) {
-    nameInput.focus();
-    message.textContent = "முதலில் உன் பெயரை எழுதவும்.";
-    speak("முதலில் உன் பெயரைச் சொல்லு.");
-    return;
-  }
-
-  playerName = name;
-
-  message.textContent = "விளையாட்டு தயாராகிறது...";
-
-  // Fullscreen and camera are started from the Play button.
-  await enterFullscreen();
-
-  let cameraReady = false;
-
-  if (window.startMotionCamera) {
-    cameraReady = await window.startMotionCamera();
-  }
-
-  gameRunning = true;
-  roundFinished = false;
-  advancing = false;
-  currentIndex = 0;
-  score = 0;
-  lastHitTime = 0;
-
-  overlay.classList.add("hidden");
-  fingerPointer.style.display = "none";
-
-  updateDisplay();
-  showQuestion();
-
-  if (!cameraReady) {
-    message.textContent =
-      "தொடுதிரையைப் பயன்படுத்தியும் விளையாடலாம்!";
-  }
-}
-
-async function findObject(id) {
-  if (!gameRunning || roundFinished || advancing) return;
-
-  const now = performance.now();
-  if (now - lastHitTime < 1000) return;
-
-  const requested = objects[currentIndex];
-
-  if (id === requested.id) {
-    advancing = true;
-    lastHitTime = now;
-
-    const element = document.querySelector(
-      '[data-object="' + id + '"]'
-    );
-
-    element.classList.add("found");
-    element.classList.remove("target");
-
-    score += 10;
-    currentIndex++;
-
-    updateDisplay();
-
-    message.textContent =
-      "அருமை " + playerName + "! சரியாகக் கண்டுபிடித்தாய்!";
-
-    await speakAndWait(
-      "அருமை " + playerName + "! இது " +
-      requested.voice + "! மிக நன்றாகக் கண்டுபிடித்தாய்!"
-    );
-
-    if (currentIndex >= objects.length) {
-      advancing = false;
-      finishGame();
-      return;
-    }
-
-    await new Promise(resolve => setTimeout(resolve, 800));
-
-    if (gameRunning) {
-      advancing = false;
-      showQuestion();
-    }
-  } else {
-    lastHitTime = now;
-
-    const element = document.querySelector(
-      '[data-object="' + id + '"]'
-    );
-
-    element.classList.add("wrong");
-
-    setTimeout(() => element.classList.remove("wrong"), 350);
-
-    message.textContent = "மீண்டும் முயற்சி செய்!";
-  }
-}
-
-function finishGame() {
-  gameRunning = false;
-  roundFinished = true;
-
-  if (window.stopMotionCamera) {
-    window.stopMotionCamera();
-  }
-
-  questionText.textContent = "முடிந்தது!";
-  message.textContent = "வாழ்த்துகள் " + playerName + "!";
-
-  document.querySelectorAll(".scene-object").forEach(element => {
-    element.classList.remove("target");
-  });
-
-  overlay.classList.remove("hidden");
-
-  document.getElementById("overlayTitle").textContent =
-    "அற்புதம் " + playerName + "!";
-
-  document.getElementById("overlayEmoji").textContent = "🏆";
-
-  document.getElementById("overlayText").textContent =
-    "பண்ணையில் உள்ள ஐந்து பொருட்களையும் கண்டுபிடித்துவிட்டாய்! உன் மதிப்பெண்: " +
-    score;
-
-  document.getElementById("playerName").style.display = "none";
-  document.getElementById("startButton").textContent =
-    "மீண்டும் விளையாடு";
-
-  speak(
-    "வாழ்த்துகள் " + playerName +
-    "! எல்லா பொருட்களையும் கண்டுபிடித்துவிட்டாய்!"
-  );
-}
-
-function resetGame(restartImmediately = false) {
-  gameRunning = false;
-  roundFinished = false;
-  currentIndex = 0;
-  score = 0;
-  lastHitTime = 0;
-  advancing = false;
-
-  document.querySelectorAll(".scene-object").forEach(element => {
-    element.classList.remove("found", "target", "wrong");
-  });
-
-  questionText.textContent = "தயாரா?";
-  message.textContent = "விளையாடத் தயாரா?";
-
-  updateDisplay();
-
-  fingerPointer.style.display = "none";
-
-  if (restartImmediately && playerName) {
-    document.getElementById("playerName").value = playerName;
-    document.getElementById("playerName").style.display = "none";
-
-    overlay.classList.add("hidden");
-
-    gameRunning = true;
-    showQuestion();
-    return;
-  }
-
-  overlay.classList.remove("hidden");
-
-  document.getElementById("overlayTitle").textContent =
-    "காட்சியில் கண்டுபிடி!";
-
-  document.getElementById("overlayEmoji").textContent = "🐄";
-
-  document.getElementById("overlayText").textContent =
-    "பண்ணையில் உள்ள பொருட்களைக் கண்டுபிடிப்போம்!";
-
-  document.getElementById("playerName").style.display = "block";
-  document.getElementById("startButton").textContent = "விளையாடலாம்!";
-}
-
-document.getElementById("startButton").addEventListener("click", () => {
-  if (roundFinished) {
-    document.getElementById("playerName").style.display = "block";
-  }
-
-  startGame();
-});
-
-document.getElementById("restartButton").addEventListener("click", () => {
-  if (playerName && playerName !== "நண்பா") {
-    resetGame(true);
-  } else {
-    resetGame(false);
-  }
-});
-
-document.getElementById("homeButton").addEventListener("click", () => {
-  gameRunning = false;
-  advancing = false;
-
-  if (window.stopMotionCamera) {
-    window.stopMotionCamera();
-  }
-
-  if (document.fullscreenElement && document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {});
-  }
-
-  if (screen.orientation && screen.orientation.unlock) {
-    screen.orientation.unlock();
-  }
-
-  speechSynthesis.cancel();
-
-  resetGame(false);
-  message.textContent = "விளையாடத் தயாரா?";
-});
-
-// Touch and mouse selection backup.
-document.querySelectorAll(".scene-object").forEach(element => {
-  element.addEventListener("pointerdown", event => {
-    event.preventDefault();
-
-    if (gameRunning) {
-      findObject(element.dataset.object);
-    }
-  });
-});
-
-// MediaPipe sends normalized fingertip coordinates.
-function movePointer(x, y) {
-  if (!gameRunning) return;
-
-  const rect = scene.getBoundingClientRect();
-
-  const pointerX = x * rect.width;
-  const pointerY = y * rect.height;
-
-  fingerPointer.style.display = "block";
-  fingerPointer.style.left = pointerX + "px";
-  fingerPointer.style.top = pointerY + "px";
-
-  const elements = document.querySelectorAll(".scene-object");
-
-  for (const element of elements) {
-    const objectRect = element.getBoundingClientRect();
-
-    const inside =
-      pointerX >= objectRect.left - rect.left &&
-      pointerX <= objectRect.right - rect.left &&
-      pointerY >= objectRect.top - rect.top &&
-      pointerY <= objectRect.bottom - rect.top;
-
-    if (inside) {
-      findObject(element.dataset.object);
-      break;
-    }
-  }
-}
-
-window.addEventListener("motionplay-handmove", event => {
-  movePointer(event.detail.x, event.detail.y);
-});
-
-scene.addEventListener("pointermove", event => {
-  if (!gameRunning || event.pointerType === "mouse") return;
-
-  const rect = scene.getBoundingClientRect();
-
-  movePointer(
-    (event.clientX - rect.left) / rect.width,
-    (event.clientY - rect.top) / rect.height
-  );
-});
-
-updateDisplay();
-</script>
-
-<!-- MediaPipe camera and hand tracking -->
 <script type="module">
 import {
-  FilesetResolver,
-  HandLandmarker
+    FilesetResolver,
+    HandLandmarker
 } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-const video = document.getElementById("cameraVideo");
-const canvas = document.getElementById("cameraCanvas");
-const cameraBox = document.getElementById("cameraBox");
-const ctx = canvas.getContext("2d");
+/* =====================================================
+   GAME DATA - 10 LEVELS, 10 OBJECTS EACH
+===================================================== */
+
+const levels = [
+
+{
+    title: "பண்ணை",
+    english: "Farm",
+    theme: "farm",
+    decoration: ["☀️","☁️","🌳","🌻"],
+    objects: [
+        ["🐄","பசு"], ["🐓","சேவல்"], ["🐑","செம்மறி ஆடு"],
+        ["🐐","வெள்ளாடு"], ["🐎","குதிரை"], ["🐖","பன்றி"],
+        ["🚜","டிராக்டர்"], ["🏠","வீடு"], ["🌻","சூரியகாந்தி"],
+        ["🌳","மரம்"]
+    ]
+},
+
+{
+    title: "விலங்குகள்",
+    english: "Animals",
+    theme: "animals",
+    decoration: ["🦋","🌳","🌼","☁️"],
+    objects: [
+        ["🦁","சிங்கம்"], ["🐘","யானை"], ["🐒","குரங்கு"],
+        ["🐯","புலி"], ["🦒","ஒட்டகச்சிவிங்கி"], ["🐻","கரடி"],
+        ["🦓","வரிக்குதிரை"], ["🦛","நீர்யானை"], ["🐰","முயல்"],
+        ["🐼","பாண்டா"]
+    ]
+},
+
+{
+    title: "பழங்கள்",
+    english: "Fruits",
+    theme: "fruits",
+    decoration: ["🍃","🌞","🌴","🍊"],
+    objects: [
+        ["🍎","ஆப்பிள்"], ["🍌","வாழைப்பழம்"], ["🍇","திராட்சை"],
+        ["🍊","ஆரஞ்சு"], ["🍉","தர்பூசணி"], ["🥭","மாம்பழம்"],
+        ["🍍","அன்னாசி"], ["🍓","ஸ்ட்ராபெர்ரி"], ["🍐","பேரிக்காய்"],
+        ["🍒","செர்ரி"]
+    ]
+},
+
+{
+    title: "காய்கறிகள்",
+    english: "Vegetables",
+    theme: "vegetables",
+    decoration: ["🌿","🥬","🌱","🌞"],
+    objects: [
+        ["🥕","கேரட்"], ["🍅","தக்காளி"], ["🥔","உருளைக்கிழங்கு"],
+        ["🧅","வெங்காயம்"], ["🥦","ப்ரோக்கோலி"], ["🌽","சோளம்"],
+        ["🥒","வெள்ளரிக்காய்"], ["🍆","கத்தரிக்காய்"], ["🌶️","மிளகாய்"],
+        ["🥬","முட்டைக்கோஸ்"]
+    ]
+},
+
+{
+    title: "வீடு",
+    english: "Home",
+    theme: "home",
+    decoration: ["🏡","🌷","🪴","☀️"],
+    objects: [
+        ["🛏️","படுக்கை"], ["🪑","நாற்காலி"], ["🛋️","சோபா"],
+        ["🪞","கண்ணாடி"], ["🕰️","கடிகாரம்"], ["💡","விளக்கு"],
+        ["🚪","கதவு"], ["🪟","ஜன்னல்"], ["📺","தொலைக்காட்சி"],
+        ["🧹","துடைப்பம்"]
+    ]
+},
+
+{
+    title: "வாகனங்கள்",
+    english: "Vehicles",
+    theme: "vehicles",
+    decoration: ["☁️","🌤️","🛣️","🚦"],
+    objects: [
+        ["🚗","கார்"], ["🚌","பேருந்து"], ["🚲","மிதிவண்டி"],
+        ["🏍️","மோட்டார் சைக்கிள்"], ["🚂","ரயில்"], ["✈️","விமானம்"],
+        ["🚁","ஹெலிகாப்டர்"], ["🚢","கப்பல்"], ["🚜","டிராக்டர்"],
+        ["🚕","டாக்ஸி"]
+    ]
+},
+
+{
+    title: "பறவைகள்",
+    english: "Birds",
+    theme: "birds",
+    decoration: ["☁️","🌳","🪺","🌤️"],
+    objects: [
+        ["🦚","மயில்"], ["🦜","கிளி"], ["🦆","வாத்து"],
+        ["🦉","ஆந்தை"], ["🐦","சிட்டுக்குருவி"], ["🦅","கழுகு"],
+        ["🦢","அன்னம்"], ["🐧","பென்குயின்"], ["🐓","சேவல்"],
+        ["🕊️","புறா"]
+    ]
+},
+
+{
+    title: "கடல் உலகம்",
+    english: "Ocean",
+    theme: "ocean",
+    decoration: ["🐚","🫧","🌊","🐠"],
+    objects: [
+        ["🐟","மீன்"], ["🐬","டால்பின்"], ["🐳","திமிங்கலம்"],
+        ["🦀","நண்டு"], ["🐙","ஆக்டோபஸ்"], ["🦈","சுறா"],
+        ["🦐","இறால்"], ["🐢","ஆமை"], ["🪼","ஜெல்லி மீன்"],
+        ["🐚","சிப்பி"]
+    ]
+},
+
+{
+    title: "இயற்கை",
+    english: "Nature",
+    theme: "nature",
+    decoration: ["🌈","☀️","🌳","🌼"],
+    objects: [
+        ["🌞","சூரியன்"], ["🌙","நிலா"], ["⭐","நட்சத்திரம்"],
+        ["🌈","வானவில்"], ["🌳","மரம்"], ["🌸","மலர்"],
+        ["🍄","காளான்"], ["🪨","கல்"], ["🌊","அருவி"],
+        ["☁️","மேகம்"]
+    ]
+},
+
+{
+    title: "பள்ளி",
+    english: "School",
+    theme: "school",
+    decoration: ["🎒","📚","✏️","🌞"],
+    objects: [
+        ["📚","புத்தகம்"], ["✏️","பென்சில்"], ["🎒","பள்ளிப்பை"],
+        ["📏","அளவுகோல்"], ["🖍️","வண்ணக்குச்சி"], ["📓","நோட்டுப்புத்தகம்"],
+        ["🖊️","பேனா"], ["✂️","கத்தரிக்கோல்"], ["🧮","அபாகஸ்"],
+        ["🎨","வண்ணத்தட்டு"]
+    ]
+}
+
+];
+
+/* =====================================================
+   GAME STATE
+===================================================== */
+
+let playerName = "";
+let currentLevel = 0;
+let currentObject = 0;
+let totalScore = 0;
+let advancing = false;
+let gameStarted = false;
 
 let handLandmarker = null;
 let cameraStream = null;
-let detecting = false;
+let cameraRunning = false;
+let cameraStarting = false;
+let animationFrame = null;
 let lastVideoTime = -1;
-let animationId = null;
 
-async function startMotionCamera() {
-  try {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error("இந்த உலாவியில் கேமரா வசதி இல்லை.");
-    }
+let hoverObject = null;
+let hoverStart = 0;
+const DWELL_TIME = 850;
 
-    if (!handLandmarker) {
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-      );
+const $ = id => document.getElementById(id);
 
-      handLandmarker = await HandLandmarker.createFromOptions(
-        vision,
-        {
-          baseOptions: {
-            modelAssetPath:
-              "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-            delegate: "GPU"
-          },
-          runningMode: "VIDEO",
-          numHands: 1
+const video = $("cameraVideo");
+const pointer = $("handPointer");
+
+/* =====================================================
+   TAMIL VOICE
+===================================================== */
+
+function getTamilVoice() {
+    const voices = speechSynthesis.getVoices();
+
+    return voices.find(v =>
+        v.lang && v.lang.toLowerCase().startsWith("ta")
+    ) || null;
+}
+
+function speak(text) {
+    return new Promise(resolve => {
+        if (!("speechSynthesis" in window)) {
+            resolve();
+            return;
         }
-      );
-    }
 
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: "user",
-        width: { ideal: 640 },
-        height: { ideal: 480 }
-      },
-      audio: false
+        speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ta-IN";
+        utterance.rate = 0.83;
+        utterance.pitch = 1.08;
+
+        const voice = getTamilVoice();
+        if (voice) utterance.voice = voice;
+
+        utterance.onend = resolve;
+        utterance.onerror = resolve;
+
+        speechSynthesis.speak(utterance);
+    });
+}
+
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function speakAndWait(text) {
+    return speak(text);
+}
+
+/* =====================================================
+   DISPLAY
+===================================================== */
+
+function updateHeader() {
+    $("levelStatus").textContent =
+        `நிலை ${currentLevel + 1} / 10`;
+
+    $("score").textContent = totalScore;
+
+    $("objectStatus").textContent =
+        `பொருள் ${currentObject + 1} / 10`;
+
+    $("progressFill").style.width =
+        `${currentObject * 10}%`;
+}
+
+function renderScene() {
+    const level = levels[currentLevel];
+
+    $("scene").className = `scene ${level.theme}`;
+
+    $("sceneDecoration").innerHTML =
+        level.decoration.map(x => `<span>${x}</span>`).join("");
+
+    const grid = $("objectGrid");
+    grid.innerHTML = "";
+
+    level.objects.forEach((obj, index) => {
+        const card = document.createElement("button");
+        card.className = "object-card";
+        card.dataset.index = index;
+        card.setAttribute("aria-label", obj[1]);
+
+        const emoji = document.createElement("div");
+        emoji.className = "object-emoji";
+        emoji.textContent = obj[0];
+
+        const name = document.createElement("div");
+        name.className = "object-name";
+        name.textContent = obj[1];
+
+        card.append(emoji, name);
+
+        card.addEventListener("click", () => {
+            if (!advancing && gameStarted) {
+                checkObject(index);
+            }
+        });
+
+        grid.appendChild(card);
     });
 
-    video.srcObject = cameraStream;
-    await video.play();
+    updateHeader();
+}
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+function updateFoundObject(index) {
+    const card = $("objectGrid").querySelector(
+        `[data-index="${index}"]`
+    );
 
-    cameraBox.style.display = "none";
-    detecting = true;
-    lastVideoTime = -1;
+    if (card) card.classList.add("found");
+}
 
-    detectHands();
+function showQuestion() {
+    const obj = levels[currentLevel].objects[currentObject];
 
-    return true;
+    $("targetText").textContent = `${obj[0]} ${obj[1]}`;
 
-  } catch (error) {
-    console.error("Camera startup error:", error);
-    stopMotionCamera();
-    return false;
-  }
+    $("progressFill").style.width =
+        `${currentObject * 10}%`;
+
+    $("objectStatus").textContent =
+        `பொருள் ${currentObject + 1} / 10`;
+
+    updateHeader();
+}
+
+/* =====================================================
+   GAME FLOW
+===================================================== */
+
+async function startGame() {
+    playerName = $("playerName").value.trim();
+
+    if (!playerName) {
+        $("playerName").focus();
+        alert("தயவுசெய்து உங்கள் பெயரை எழுதுங்கள்!");
+        return;
+    }
+
+    if (gameStarted) return;
+
+    try {
+        const root = document.documentElement;
+
+        if (root.requestFullscreen) {
+            await root.requestFullscreen().catch(() => {});
+        }
+
+        if (screen.orientation?.lock) {
+            await screen.orientation.lock("landscape").catch(() => {});
+        }
+    } catch (e) {
+        console.log("Fullscreen/orientation unavailable", e);
+    }
+
+    $("welcomeOverlay").style.display = "none";
+
+    currentLevel = 0;
+    currentObject = 0;
+    totalScore = 0;
+    gameStarted = true;
+    advancing = false;
+
+    renderScene();
+    showQuestion();
+
+    $("footer").textContent =
+        `${playerName} • MotionPlay`;
+
+    const cameraOK = await startCamera();
+
+    if (!cameraOK) {
+        $("footer").textContent =
+            "Camera கிடைக்கவில்லை. திரையைத் தொட்டு விளையாடலாம்!";
+    }
+
+    await speak(`வணக்கம் ${playerName}! விளையாடலாம்!`);
+
+    await askQuestion();
+}
+
+async function askQuestion() {
+    if (!gameStarted || advancing) return;
+
+    const level = levels[currentLevel];
+    const obj = level.objects[currentObject];
+
+    updateHeader();
+
+    await speak(
+        `${playerName}, ${obj[1]} எங்கே இருக்கிறது? கண்டுபிடி!`
+    );
+}
+
+async function checkObject(index) {
+    if (!gameStarted || advancing) return;
+
+    const level = levels[currentLevel];
+    const correct = level.objects[currentObject];
+
+    if (index !== currentObject) {
+        await speak("இல்லை! மீண்டும் முயற்சி செய்!");
+        return;
+    }
+
+    advancing = true;
+
+    updateFoundObject(index);
+
+    totalScore += 10;
+    $("score").textContent = totalScore;
+
+    await speak(
+        `சூப்பர் ${playerName}! சரியாகக் கண்டுபிடித்தாய்!`
+    );
+
+    await delay(500);
+
+    currentObject++;
+
+    if (currentObject >= 10) {
+        await finishLevel();
+        return;
+    }
+
+    showQuestion();
+    advancing = false;
+
+    await askQuestion();
+}
+
+async function finishLevel() {
+    advancing = true;
+
+    $("progressFill").style.width = "100%";
+
+    if (currentLevel < 9) {
+        $("completeIcon").textContent = "🎉";
+        $("completeTitle").textContent = "அருமை!";
+        $("completionMessage").textContent =
+            `${levels[currentLevel].title} நிலை முடிந்தது!`;
+
+        $("completionDescription").textContent =
+            `மிகவும் நன்றாக விளையாடினாய் ${playerName}! அடுத்த காட்சிக்குச் செல்லலாம்.`;
+
+        $("nextBtn").textContent = "அடுத்த நிலை ▶";
+        $("nextBtn").style.display = "inline-block";
+
+        $("completionOverlay").style.display = "flex";
+
+        await speak(
+            `வாழ்த்துகள் ${playerName}! இந்த நிலையை முடித்துவிட்டாய்!`
+        );
+    } else {
+        $("completeIcon").textContent = "🏆";
+        $("completeTitle").textContent = "வெற்றி!";
+        $("completionMessage").textContent =
+            "அனைத்து 10 நிலைகளும் முடிந்துவிட்டன!";
+
+        $("completionDescription").textContent =
+            `${playerName}, நீ 100 பொருட்களையும் கண்டுபிடித்துவிட்டாய்! மொத்த மதிப்பெண் ${totalScore}!`;
+
+        $("nextBtn").textContent = "மீண்டும் விளையாடு ↻";
+        $("nextBtn").style.display = "inline-block";
+
+        $("completionOverlay").style.display = "flex";
+
+        await speak(
+            `அற்புதம் ${playerName}! நூறு பொருட்களையும் கண்டுபிடித்துவிட்டாய்! உன் மதிப்பெண் ${totalScore}!`
+        );
+    }
+}
+
+async function nextLevel() {
+    $("completionOverlay").style.display = "none";
+
+    if (currentLevel >= 9) {
+        currentLevel = 0;
+        currentObject = 0;
+        totalScore = 0;
+        $("score").textContent = "0";
+    } else {
+        currentLevel++;
+        currentObject = 0;
+    }
+
+    advancing = false;
+
+    renderScene();
+    showQuestion();
+
+    await speak(
+        `${levels[currentLevel].title}! ${levels[currentLevel].english}!`
+    );
+
+    await askQuestion();
+}
+
+async function resetLevel() {
+    if (!gameStarted) return;
+
+    speechSynthesis.cancel();
+
+    $("completionOverlay").style.display = "none";
+
+    currentObject = 0;
+    advancing = false;
+
+    renderScene();
+    showQuestion();
+
+    await speak(`${playerName}, மீண்டும் தொடங்கலாம்!`);
+    await askQuestion();
+}
+
+async function goHome() {
+    gameStarted = false;
+    advancing = false;
+
+    speechSynthesis.cancel();
+
+    stopCamera();
+
+    $("completionOverlay").style.display = "none";
+    $("welcomeOverlay").style.display = "flex";
+
+    pointer.classList.remove("active");
+
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        }
+
+        screen.orientation?.unlock?.();
+    } catch (e) {
+        console.log(e);
+    }
+}
+
+/* =====================================================
+   MEDIAPIPE HAND TRACKING
+===================================================== */
+
+async function initializeHandTracking() {
+    if (handLandmarker) return true;
+
+    try {
+        const vision = await FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        handLandmarker = await HandLandmarker.createFromOptions(
+            vision,
+            {
+                baseOptions: {
+                    modelAssetPath:
+                        "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                    delegate: "GPU"
+                },
+                runningMode: "VIDEO",
+                numHands: 1
+            }
+        );
+
+        return true;
+    } catch (error) {
+        console.error("Hand tracking initialization failed:", error);
+        handLandmarker = null;
+        return false;
+    }
+}
+
+async function startCamera() {
+    if (cameraRunning && cameraStream) return true;
+    if (cameraStarting) return false;
+
+    cameraStarting = true;
+
+    try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error("Camera API unavailable");
+        }
+
+        const initialized = await initializeHandTracking();
+
+        if (!initialized) {
+            throw new Error("Hand tracking unavailable");
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            }
+        });
+
+        video.srcObject = cameraStream;
+        await video.play();
+
+        cameraRunning = true;
+        cameraStarting = false;
+
+        lastVideoTime = -1;
+        detectHands();
+
+        $("footer").textContent =
+            "கையை நகர்த்தி பொருளைக் கண்டுபிடி!";
+
+        return true;
+
+    } catch (error) {
+        console.error("Camera error:", error);
+
+        cameraStarting = false;
+        cameraRunning = false;
+
+        stopCamera();
+
+        $("footer").textContent =
+            "கேமரா கிடைக்கவில்லை. திரையைத் தொட்டு விளையாடலாம்!";
+
+        return false;
+    }
+}
+
+function stopCamera() {
+    cameraRunning = false;
+    cameraStarting = false;
+
+    if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+    }
+
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    video.srcObject = null;
+
+    pointer.classList.remove("active");
+    clearHover();
 }
 
 function detectHands() {
-  if (!detecting) return;
+    if (!cameraRunning || !handLandmarker) return;
 
-  if (
-    video.readyState >= 2 &&
-    video.currentTime !== lastVideoTime &&
-    handLandmarker
-  ) {
-    lastVideoTime = video.currentTime;
+    if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
 
-    try {
-      const results = handLandmarker.detectForVideo(
-        video,
-        performance.now()
-      );
+        try {
+            const result = handLandmarker.detectForVideo(
+                video,
+                performance.now()
+            );
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (result.landmarks && result.landmarks.length > 0) {
+                const tip = result.landmarks[0][8];
 
-      if (results.landmarks && results.landmarks.length > 0) {
-        const hand = results.landmarks[0];
-        const tip = hand[8];
+                // Mirror the front-camera position
+                const x = (1 - tip.x) * window.innerWidth;
+                const y = tip.y * window.innerHeight;
 
-        // Mirror the front camera coordinates.
-        window.dispatchEvent(
-          new CustomEvent("motionplay-handmove", {
-            detail: {
-              x: 1 - tip.x,
-              y: tip.y
+                moveHandPointer(x, y);
+            } else {
+                pointer.classList.remove("active");
+                clearHover();
             }
-          })
-        );
-      }
-    } catch (error) {
-      console.error("Hand detection error:", error);
+        } catch (error) {
+            console.error("Detection error:", error);
+        }
     }
-  }
 
-  animationId = requestAnimationFrame(detectHands);
+    animationFrame = requestAnimationFrame(detectHands);
 }
 
-function stopMotionCamera() {
-  detecting = false;
+/* =====================================================
+   FINGER POINTER AND OBJECT SELECTION
+===================================================== */
 
-  if (animationId !== null) {
-    cancelAnimationFrame(animationId);
-    animationId = null;
-  }
+function moveHandPointer(x, y) {
+    if (!gameStarted || advancing) return;
 
-  if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
-  }
+    pointer.classList.add("active");
+    pointer.style.left = `${x}px`;
+    pointer.style.top = `${y}px`;
 
-  video.srcObject = null;
-  cameraBox.style.display = "none";
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cards = document.querySelectorAll(".object-card");
+    let foundCard = null;
+
+    for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+
+        if (
+            x >= rect.left &&
+            x <= rect.right &&
+            y >= rect.top &&
+            y <= rect.bottom
+        ) {
+            foundCard = card;
+            break;
+        }
+    }
+
+    if (!foundCard) {
+        clearHover();
+        return;
+    }
+
+    const index = Number(foundCard.dataset.index);
+
+    if (index !== currentObject) {
+        clearHover();
+        return;
+    }
+
+    if (hoverObject !== foundCard) {
+        clearHover();
+
+        hoverObject = foundCard;
+        hoverStart = performance.now();
+
+        foundCard.classList.add("target-hover");
+    }
+
+    const elapsed = performance.now() - hoverStart;
+
+    if (elapsed >= DWELL_TIME) {
+        clearHover();
+        checkObject(index);
+    }
 }
 
-// Make the camera functions available to the main game script.
-window.startMotionCamera = startMotionCamera;
-window.stopMotionCamera = stopMotionCamera;
+function clearHover() {
+    if (hoverObject) {
+        hoverObject.classList.remove("target-hover");
+    }
 
-window.addEventListener("beforeunload", stopMotionCamera);
+    hoverObject = null;
+    hoverStart = 0;
+}
+
+/* =====================================================
+   BUTTON EVENTS
+===================================================== */
+
+$("startBtn").addEventListener("click", startGame);
+$("nextBtn").addEventListener("click", nextLevel);
+$("resetBtn").addEventListener("click", resetLevel);
+$("homeBtn").addEventListener("click", goHome);
+
+$("playerName").addEventListener("keydown", event => {
+    if (event.key === "Enter") startGame();
+});
+
+/* =====================================================
+   INITIAL STATE
+===================================================== */
+
+speechSynthesis?.getVoices?.();
+
+renderScene();
+showQuestion();
+
 </script>
-
 </body>
 </html>
