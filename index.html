@@ -722,9 +722,12 @@
 
       updateBasket();
 
-      if (timestamp - lastSpawnTime > 1050) {
-        createLetter();
-        lastSpawnTime = timestamp;
+      // Create the next letter only after the previous one is gone.
+      if (fallingLetters.length === 0 &&
+          timestamp - lastSpawnTime > 700) {
+      
+          createLetter();
+          lastSpawnTime = timestamp;
       }
 
       const basketRect = basket.getBoundingClientRect();
