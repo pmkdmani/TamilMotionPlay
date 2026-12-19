@@ -4,362 +4,345 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#dff5ed">
-<title>MotionPlay - Find the Object</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tamil MotionPlay - Find the Object</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.js" crossorigin="anonymous"></script>
 
 <style>
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
 html, body {
-    margin: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
-    font-family: "Noto Sans Tamil", Arial, sans-serif;
-    background: #dff5ed;
-    color: #294b40;
-}
-
-button { font: inherit; cursor: pointer; border: none; }
-
-#app {
-    width: 100%;
-    height: 100%;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-}
-
-.overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 15px;
-    background: linear-gradient(135deg,#dff5ed,#fff0d0);
-}
-
-.panel {
-    width: min(480px,95%);
-    background: white;
-    padding: 28px;
-    border-radius: 26px;
-    text-align: center;
-    box-shadow: 0 12px 35px #315d4b25;
-}
-
-.logo { font-size: 65px; }
-.panel h1 { color: #398467; margin: 5px; }
-.panel p { line-height: 1.7; }
-
-.name-input {
-    width: 100%;
-    padding: 14px;
-    border: 2px solid #c5e4d5;
-    border-radius: 14px;
-    text-align: center;
-    font-size: 19px;
-    margin: 12px 0;
-    outline: none;
-}
-
-.primary-btn {
-    background: #3c9674;
-    color: white;
-    border-radius: 15px;
-    padding: 14px 26px;
-    font-size: 19px;
-    font-weight: bold;
-    box-shadow: 0 4px 0 #287356;
-}
-
-.primary-btn:active { transform: translateY(3px); }
-
-.topbar {
-    min-height: 48px;
-    background: #ffffffed;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 5px 10px;
-    z-index: 5;
-}
-
-.top-group {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.small-btn {
-    background: #f3faf6;
-    color: #315e4d;
-    border: 1px solid #cfe5d8;
-    border-radius: 11px;
-    padding: 7px 11px;
-    font-weight: bold;
-    font-size: 13px;
-}
-
-.status {
-    font-size: clamp(12px,2vw,16px);
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-.score {
-    background: #fff0bd;
-    border-radius: 11px;
-    padding: 7px 10px;
-    font-weight: bold;
-    white-space: nowrap;
-}
-
-.prompt {
-    text-align: center;
-    padding: 5px;
-    background: #ffffffa8;
-    z-index: 4;
-}
-
-.prompt-label { font-size: 13px; }
-
-.target-text {
-    font-size: clamp(21px,4vw,31px);
-    font-weight: bold;
-    color: #286d54;
-}
-
-.progress-track {
-    width: min(320px,65%);
-    height: 7px;
-    margin: 4px auto;
-    background: #d6e9dc;
-    border-radius: 20px;
-    overflow: hidden;
-}
-
-.progress-fill {
-    width: 0%;
-    height: 100%;
-    background: #55ad81;
-    transition: width .3s;
-}
-
-#objectStatus { font-size: 12px; }
-
-/* MAIN SCENE */
-
-.scene {
-    flex: 1;
-    min-height: 0;
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-}
-
-/* Sky and ground */
-
-.scene::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background: linear-gradient(#aee5ff 0%,#d9f2e9 67%,#9dce83 68%,#83b96b 100%);
-}
-
-.scene::after {
-    content: "";
-    position: absolute;
-    left: -5%;
-    width: 110%;
-    height: 24%;
-    bottom: -9%;
-    border-radius: 50% 50% 0 0;
-    background: #78b968;
-    z-index: -1;
-}
-
-/* Individual environments */
-
-.scene.farm::before {
-    background: linear-gradient(#9edcff 0%,#d7f3ff 58%,#a9d78b 59%,#80bd69 100%);
-}
-
-.scene.school::before {
-    background: linear-gradient(#b9e8ff 0%,#eaf8ff 63%,#c6b38e 64%,#b59b75 100%);
-}
-
-.scene.fruits::before {
-    background: linear-gradient(#aee5ff 0%,#fff0bc 62%,#9bd276 63%,#72b75d 100%);
-}
-
-.scene.vegetables::before {
-    background: linear-gradient(#a8e2d0 0%,#e4f6d8 62%,#91c66e 63%,#6da953 100%);
-}
-
-.scene.home::before {
-    background: linear-gradient(#b8e5ff 0%,#ffe7d6 65%,#d9b68e 66%,#c49b73 100%);
-}
-
-.scene.vehicles::before {
-    background: linear-gradient(#9bdcff 0%,#e6f7ff 60%,#c3d0d7 61%,#879ca6 100%);
-}
-
-.scene.birds::before {
-    background: linear-gradient(#94d9ff 0%,#e1f6ff 63%,#a5d88d 64%,#78b86a 100%);
-}
-
-.scene.ocean::before {
-    background: linear-gradient(#9ee5ef 0%,#5bc3dc 35%,#168db9 65%,#086a9c 100%);
-}
-
-.scene.nature::before {
-    background: linear-gradient(#9fdcff 0%,#d9f5d0 62%,#94c875 63%,#65a650 100%);
-}
-
-.scene.school::after { background: #b89d79; }
-.scene.home::after { background: #b99472; }
-.scene.vehicles::after { background: #738b97; }
-.scene.ocean::after {
-    background: #087aa6;
-    height: 35%;
-}
-
-/* Scenery */
-
-.scenery {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.scenery-item {
-    position: absolute;
-    font-size: clamp(35px,7vw,78px);
-    opacity: .95;
-    filter: drop-shadow(0 3px 2px #00000018);
-    transform: translate(-50%,-50%);
-    user-select: none;
-}
-
-.sun {
-    position: absolute;
-    right: 7%;
-    top: 8%;
-    font-size: clamp(30px,6vw,60px);
-}
-
-/* Findable objects */
-
-.target-object {
-    position: absolute;
-    z-index: 3;
-    transform: translate(-50%,-50%);
-    background: #ffffffc9;
-    border: 3px solid #ffffff;
-    border-radius: 19px;
-    width: clamp(54px,9vw,105px);
-    height: clamp(58px,12vw,112px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1px;
-    box-shadow: 0 4px 10px #244c3b26;
-    transition: transform .15s, opacity .2s;
+    font-family: Arial, sans-serif;
+    background: #142d3d;
     touch-action: manipulation;
 }
 
-.target-object:active { transform: translate(-50%,-50%) scale(.92); }
-
-.target-emoji {
-    font-size: clamp(28px,5.4vw,58px);
-    line-height: 1.15;
+button {
+    font-family: inherit;
+    cursor: pointer;
 }
 
-.target-name {
-    font-size: clamp(9px,1.6vw,13px);
+#app {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    color: #173b32;
+    overflow: hidden;
+}
+
+/* HEADER */
+
+header {
+    min-height: 54px;
+    background: #fff8e7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 14px;
+    z-index: 5;
+}
+
+#gameTitle {
+    font-size: clamp(15px, 2.3vw, 25px);
+    font-weight: 900;
+}
+
+#scoreInfo {
+    display: flex;
+    gap: 12px;
+    align-items: center;
     font-weight: bold;
-    color: #315e4d;
+    font-size: clamp(12px, 1.8vw, 19px);
 }
 
-.target-object.found {
-    opacity: .35;
-    border-color: #4caf76;
+/* GAME AREA */
+
+#gameArea {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
 }
 
-.target-object.found::after {
-    content: "✓";
-    position: absolute;
-    top: 0;
-    right: 5px;
-    font-size: 19px;
-    color: #218b4d;
-    font-weight: bold;
-}
-
-.target-object.highlight {
-    border-color: #ffbb35;
-    box-shadow: 0 0 0 5px #ffdf83,0 5px 16px #0002;
-    transform: translate(-50%,-50%) scale(1.12);
-}
-
-#handPointer {
-    position: fixed;
-    width: 34px;
-    height: 34px;
-    border: 4px solid #ff9e36;
-    border-radius: 50%;
-    background: #fff7d5aa;
-    z-index: 20;
-    pointer-events: none;
-    transform: translate(-50%,-50%);
-    display: none;
-    box-shadow: 0 0 12px #ff9e36;
-}
-
-#handPointer.active { display: block; }
-
-#handPointer::after {
-    content: "";
-    position: absolute;
-    inset: 7px;
-    background: #ff9e36;
-    border-radius: 50%;
-}
-
-.footer {
-    background: #ffffffdf;
+#promptBar {
+    min-height: 65px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    padding: 4px;
-    font-size: 11px;
-    min-height: 23px;
+    padding: 6px 12px;
+    gap: 10px;
     z-index: 4;
 }
 
-#completionOverlay { display: none; }
-
-@media (orientation:portrait) {
-    .target-object {
-        width: 65px;
-        height: 70px;
-    }
-    .target-emoji { font-size: 34px; }
+#prompt {
+    font-size: clamp(17px, 3vw, 30px);
+    font-weight: 900;
+    color: #174b37;
 }
 
-@media (max-height:480px) {
-    .topbar { min-height: 38px; }
-    .prompt { padding: 2px; }
-    .target-object { height: 65px; }
-    .target-emoji { font-size: 35px; }
-    .footer { min-height: 18px; }
+#scene {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(#8ed5f0 0%, #c8edfc 48%, #79bd63 49%, #4c9a49 100%);
+}
+
+/* SCENE DECORATIONS */
+
+.scenery {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+    filter: drop-shadow(0 4px 3px #0002);
+}
+
+.sun {
+    top: 5%;
+    right: 8%;
+    font-size: clamp(40px, 7vw, 85px);
+}
+
+.cloud {
+    top: 10%;
+    font-size: clamp(35px, 6vw, 75px);
+    opacity: .85;
+}
+
+.cloud.one { left: 8%; }
+.cloud.two { left: 48%; top: 5%; }
+
+.scene-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24%;
+    background: linear-gradient(#73b94f, #3f873c);
+    z-index: 0;
+    pointer-events: none;
+}
+
+#objectsLayer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+
+/* OBJECTS */
+
+.target-object {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: clamp(78px, 12vw, 145px);
+    height: clamp(85px, 15vw, 155px);
+    border: 3px solid transparent;
+    border-radius: 20px;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    z-index: 3;
+    transition: transform .18s, filter .18s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.target-emoji {
+    font-size: clamp(48px, 8.5vw, 100px);
+    line-height: 1.1;
+    filter: drop-shadow(0 5px 4px #0004);
+}
+
+.target-name {
+    font-size: clamp(11px, 1.8vw, 17px);
+    font-weight: 900;
+    color: #163e2b;
+    background: #ffffffd9;
+    padding: 3px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.target-object.highlight {
+    border-color: #ffca28;
+    background: #fff3a522;
+    transform: translate(-50%, -50%) scale(1.12);
+    filter: drop-shadow(0 0 9px #ffbd32);
+}
+
+.target-object.found {
+    opacity: .42;
+    filter: grayscale(.65);
+    pointer-events: none;
+}
+
+.target-object.found .target-name {
+    background: #d9f6d8;
+}
+
+/* POINTER */
+
+#handPointer {
+    position: fixed;
+    z-index: 30;
+    pointer-events: none;
+    display: none;
+    transform: translate(-35%, -75%);
+    font-size: clamp(42px, 6vw, 62px);
+    line-height: 1;
+    filter: drop-shadow(0 4px 4px #0008);
+}
+
+#handPointer.active {
+    display: block;
+}
+
+/* BOTTOM BAR */
+
+#bottomBar {
+    min-height: 48px;
+    background: #fff8e7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    gap: 8px;
+    z-index: 5;
+}
+
+#levelText {
+    font-weight: bold;
+    font-size: clamp(12px, 1.8vw, 18px);
+}
+
+#progressOuter {
+    flex: 1;
+    max-width: 350px;
+    height: 12px;
+    border-radius: 20px;
+    background: #d7dfd3;
+    overflow: hidden;
+}
+
+#progressInner {
+    height: 100%;
+    width: 0%;
+    background: #40a75c;
+    transition: width .3s;
+}
+
+.actionBtn {
+    border: none;
+    border-radius: 12px;
+    padding: 9px 15px;
+    background: #258d55;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.actionBtn:disabled {
+    opacity: .4;
+}
+
+.secondaryBtn {
+    background: #426c87;
+}
+
+/* OVERLAYS */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: #102b3bdc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 15px;
+}
+
+.panel {
+    background: #fffdf4;
+    width: min(440px, 95vw);
+    border-radius: 22px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 10px 35px #0005;
+}
+
+.panel h1 {
+    font-size: clamp(25px, 5vw, 38px);
+    margin-bottom: 12px;
+    color: #205b3c;
+}
+
+.panel p {
+    margin: 12px 0;
+    font-size: 17px;
+}
+
+.panel input {
+    width: 100%;
+    padding: 13px;
+    border: 2px solid #b5d4bd;
+    border-radius: 10px;
+    font-size: 18px;
+    margin: 12px 0;
+}
+
+.panel button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: #238b51;
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    margin-top: 10px;
+}
+
+#cameraStatus {
+    font-size: 12px;
+    color: #52665b;
+    margin-top: 10px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (orientation: portrait) {
+    #gameTitle { font-size: 14px; }
+    #promptBar { min-height: 55px; }
+    .target-object {
+        width: 75px;
+        height: 85px;
+    }
+    .target-emoji { font-size: 48px; }
+    .target-name { font-size: 10px; }
+    #bottomBar { min-height: 44px; }
 }
 </style>
 </head>
@@ -367,722 +350,667 @@ button { font: inherit; cursor: pointer; border: none; }
 <body>
 <div id="app">
 
-    <div class="overlay" id="welcomeOverlay">
-        <div class="panel">
-            <div class="logo">🔎🌈</div>
-            <h1>காட்சியில் கண்டுபிடி!</h1>
-            <p>
-                ஒவ்வொரு உலகத்திலும் பொருட்களைக் கண்டுபிடிப்போம்!<br>
-                Explore and find!
-            </p>
-            <input id="playerName" class="name-input"
-                maxlength="20" placeholder="உங்கள் பெயர் / Your name">
-            <br>
-            <button class="primary-btn" id="startBtn">
-                விளையாடலாம்! ▶
-            </button>
-            <p style="font-size:12px;color:#668578">
-                10 நிலைகள் • 100 பொருட்கள்
-            </p>
-        </div>
+<header>
+    <div id="gameTitle">🔎 கண்டுபிடி!</div>
+    <div id="scoreInfo">
+        <span id="playerDisplay">👦</span>
+        <span>⭐ <span id="score">0</span></span>
+    </div>
+</header>
+
+<div id="gameArea">
+    <div id="promptBar">
+        <div id="prompt">விளையாட்டைத் தொடங்குவோம்!</div>
     </div>
 
-    <div class="topbar">
-        <div class="top-group">
-            <button class="small-btn" id="homeBtn">⌂ Home</button>
-            <span class="status" id="levelStatus">நிலை 1 / 10</span>
-        </div>
-        <div class="top-group">
-            <span class="score">⭐ <span id="score">0</span></span>
-            <button class="small-btn" id="resetBtn">↻ Reset</button>
-        </div>
+    <div id="scene">
+        <div class="scenery sun">☀️</div>
+        <div class="scenery cloud one">☁️</div>
+        <div class="scenery cloud two">☁️</div>
+        <div class="scene-ground"></div>
+        <div id="objectsLayer"></div>
     </div>
-
-    <div class="prompt">
-        <div class="prompt-label">இந்தப் பொருளைக் கண்டுபிடி!</div>
-        <div class="target-text" id="targetText">🐄 பசு</div>
-        <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-        </div>
-        <div id="objectStatus">பொருள் 1 / 10</div>
-    </div>
-
-    <main class="scene farm" id="scene">
-        <div class="sun" id="sun">☀️</div>
-        <div class="scenery" id="scenery"></div>
-        <div id="targetLayer"></div>
-    </main>
-
-    <div class="footer" id="footer">MotionPlay • Find the Object</div>
-
-    <div id="handPointer"></div>
-
-    <div class="overlay" id="completionOverlay">
-        <div class="panel">
-            <div class="logo" id="completeIcon">🎉</div>
-            <h1 id="completeTitle">அருமை!</h1>
-            <p id="completionMessage">நிலை முடிந்தது!</p>
-            <p id="completionDescription"></p>
-            <button class="primary-btn" id="nextBtn">அடுத்த நிலை ▶</button>
-        </div>
-    </div>
-
-    <video id="cameraVideo" autoplay playsinline muted style="display:none"></video>
 </div>
 
-<script type="module">
-import {
-    FilesetResolver,
-    HandLandmarker
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+<div id="bottomBar">
+    <span id="levelText">நிலை 1 / 10</span>
+    <div id="progressOuter"><div id="progressInner"></div></div>
+    <button class="actionBtn secondaryBtn" id="repeatBtn">🔊</button>
+    <button class="actionBtn secondaryBtn" id="resetBtn">மீண்டும்</button>
+</div>
 
-/* -----------------------------------------------------
-   LEVEL DATA
------------------------------------------------------ */
+</div>
+
+<div id="handPointer">👆</div>
+
+<!-- START SCREEN -->
+
+<div class="overlay" id="startOverlay">
+    <div class="panel">
+        <h1>🌈 கண்டுபிடி!</h1>
+        <p>காட்சியில் உள்ள பொருட்களைக் கண்டுபிடி!</p>
+        <p>உன் பெயர் என்ன?</p>
+        <input id="playerName" maxlength="20" placeholder="உன் பெயரை எழுதவும்">
+        <button id="startBtn">விளையாட்டைத் தொடங்கு ▶</button>
+        <div id="cameraStatus">Camera permission will be requested when you start.</div>
+    </div>
+</div>
+
+<!-- LEVEL COMPLETE -->
+
+<div class="overlay hidden" id="levelOverlay">
+    <div class="panel">
+        <h1>🎉 அருமை!</h1>
+        <p id="levelCompleteText">இந்த நிலையை முடித்துவிட்டாய்!</p>
+        <p id="levelScoreText"></p>
+        <button id="nextLevelBtn">அடுத்த நிலை ▶</button>
+    </div>
+</div>
+
+<!-- GAME COMPLETE -->
+
+<div class="overlay hidden" id="gameCompleteOverlay">
+    <div class="panel">
+        <h1>🏆 வாழ்த்துகள்!</h1>
+        <p>எல்லா நிலைகளையும் முடித்துவிட்டாய்!</p>
+        <p id="finalScoreText"></p>
+        <button id="playAgainBtn">மீண்டும் விளையாடு 🔄</button>
+    </div>
+</div>
+
+<script>
+/* =====================================================
+   GAME DATA
+   Each level has its own scene and 10 objects.
+===================================================== */
+
+const positions = [
+    [13, 27], [36, 24], [61, 25], [85, 27],
+    [17, 58], [42, 57], [66, 57], [87, 59],
+    [30, 83], [70, 83]
+];
 
 const levels = [
 {
- title:"பண்ணை", english:"Farm", theme:"farm",
- scenery:[
-  ["🏡",12,40],["🌳",29,38],["🌳",76,37],["🚜",86,70],
-  ["🌻",10,80],["🌾",51,88],["🌲",96,43],["☁️",48,13]
- ],
- objects:[
-  ["🐄","பசு"],["🐓","சேவல்"],["🐑","செம்மறி ஆடு"],
-  ["🐐","வெள்ளாடு"],["🐎","குதிரை"],["🐖","பன்றி"],
-  ["🚜","டிராக்டர்"],["🏠","வீடு"],["🌻","சூரியகாந்தி"],["🐕","நாய்"]
- ]
+    name: "பண்ணை",
+    english: "Farm",
+    background: "linear-gradient(#8bd5f5 0%,#d5f2ff 48%,#a2d66d 49%,#6eb84f 100%)",
+    scenery: ["🏡","🌳","🌳","🌾","🌻","🌿"],
+    objects: [
+        ["🐄","பசு"],["🐓","சேவல்"],["🐑","செம்மறி ஆடு"],
+        ["🐐","ஆடு"],["🐎","குதிரை"],["🐕","நாய்"],
+        ["🐈","பூனை"],["🚜","டிராக்டர்"],
+        ["🌽","சோளம்"],["🥕","கேரட்"]
+    ]
 },
 {
- title:"பள்ளி", english:"School", theme:"school",
- scenery:[
-  ["🏫",50,28],["🌳",10,40],["🌳",91,40],
-  ["🚸",18,76],["🚌",82,77],["☁️",20,12],["☀️",90,12]
- ],
- objects:[
-  ["📚","புத்தகம்"],["✏️","பென்சில்"],["🎒","பள்ளிப்பை"],
-  ["📏","அளவுகோல்"],["🖍️","வண்ணக்குச்சி"],["📓","நோட்டுப்புத்தகம்"],
-  ["🖊️","பேனா"],["✂️","கத்தரிக்கோல்"],["🧮","அபாகஸ்"],["🔔","மணி"]
- ]
+    name: "பள்ளி",
+    english: "School",
+    background: "linear-gradient(#9bdcf7 0%,#d9f3ff 55%,#b2d98a 56%,#82b96a 100%)",
+    scenery: ["🏫","🌳","🌳","🌼","🌿"],
+    objects: [
+        ["🎒","பள்ளிப்பை"],["📚","புத்தகம்"],["✏️","பென்சில்"],
+        ["🖍️","வண்ணக்குச்சி"],["📏","அளவுகோல்"],
+        ["🖊️","பேனா"],["📐","முக்கோண அளவுகோல்"],
+        ["🚌","பேருந்து"],["⚽","பந்து"],["🧸","பொம்மை"]
+    ]
 },
 {
- title:"பழத்தோட்டம்", english:"Fruit Garden", theme:"fruits",
- scenery:[
-  ["🌳",12,39],["🌳",87,39],["🌴",50,34],
-  ["🌼",12,82],["🌷",90,80],["🧺",50,82],["☀️",80,12]
- ],
- objects:[
-  ["🍎","ஆப்பிள்"],["🍌","வாழைப்பழம்"],["🍇","திராட்சை"],
-  ["🍊","ஆரஞ்சு"],["🍉","தர்பூசணி"],["🥭","மாம்பழம்"],
-  ["🍍","அன்னாசி"],["🍓","ஸ்ட்ராபெர்ரி"],["🍐","பேரிக்காய்"],["🍒","செர்ரி"]
- ]
+    name: "பழத்தோட்டம்",
+    english: "Fruit Garden",
+    background: "linear-gradient(#9bdcf7 0%,#d9f4ff 48%,#8fca63 49%,#4e9a42 100%)",
+    scenery: ["🌳","🌳","🌴","🌿","🌼","🌱"],
+    objects: [
+        ["🍎","ஆப்பிள்"],["🍌","வாழைப்பழம்"],["🍊","ஆரஞ்சு"],
+        ["🍇","திராட்சை"],["🍉","தர்பூசணி"],["🥭","மாம்பழம்"],
+        ["🍍","அன்னாசி"],["🍐","பேரிக்காய்"],
+        ["🍓","ஸ்ட்ராபெர்ரி"],["🥥","தேங்காய்"]
+    ]
 },
 {
- title:"காய்கறித் தோட்டம்", english:"Vegetable Garden", theme:"vegetables",
- scenery:[
-  ["🌳",10,36],["🌳",90,36],["🪴",18,83],["🪴",80,84],
-  ["🌱",48,85],["🧑‍🌾",50,34],["☀️",83,12]
- ],
- objects:[
-  ["🥕","கேரட்"],["🍅","தக்காளி"],["🥔","உருளைக்கிழங்கு"],
-  ["🧅","வெங்காயம்"],["🥦","ப்ரோக்கோலி"],["🌽","சோளம்"],
-  ["🥒","வெள்ளரிக்காய்"],["🍆","கத்தரிக்காய்"],["🌶️","மிளகாய்"],["🥬","முட்டைக்கோஸ்"]
- ]
+    name: "காய்கறித் தோட்டம்",
+    english: "Vegetable Garden",
+    background: "linear-gradient(#9bdcf7 0%,#d9f4ff 48%,#9aca68 49%,#528d3e 100%)",
+    scenery: ["🌳","🌻","🌿","🌱","🌷","🌳"],
+    objects: [
+        ["🥕","கேரட்"],["🍅","தக்காளி"],["🥔","உருளைக்கிழங்கு"],
+        ["🧅","வெங்காயம்"],["🥦","ப்ரோக்கோலி"],
+        ["🌽","சோளம்"],["🥒","வெள்ளரிக்காய்"],
+        ["🍆","கத்தரிக்காய்"],["🌶️","மிளகாய்"],["🥬","கீரை"]
+    ]
 },
 {
- title:"வீடு", english:"Home", theme:"home",
- scenery:[
-  ["🏠",50,33],["🌳",10,43],["🪴",87,72],
-  ["🪟",27,38],["🌷",15,84],["🪴",92,84],["☀️",85,12]
- ],
- objects:[
-  ["🛏️","படுக்கை"],["🪑","நாற்காலி"],["🛋️","சோபா"],
-  ["🪞","கண்ணாடி"],["🕰️","கடிகாரம்"],["💡","விளக்கு"],
-  ["🚪","கதவு"],["🪟","ஜன்னல்"],["📺","தொலைக்காட்சி"],["🧹","துடைப்பம்"]
- ]
+    name: "வீடு",
+    english: "Home",
+    background: "linear-gradient(#a5dff5 0%,#e1f4fb 48%,#a4ce83 49%,#7db76a 100%)",
+    scenery: ["🏠","🌳","🪴","🌷","🌳"],
+    objects: [
+        ["🛏️","படுக்கை"],["🪑","நாற்காலி"],["🛋️","சோபா"],
+        ["🧊","குளிர்சாதனப் பெட்டி"],["📺","தொலைக்காட்சி"],
+        ["🪞","கண்ணாடி"],["💡","விளக்கு"],
+        ["🧹","துடைப்பம்"],["🍽️","தட்டு"],["🧸","கரடி பொம்மை"]
+    ]
 },
 {
- title:"வாகன உலகம்", english:"Vehicles", theme:"vehicles",
- scenery:[
-  ["🏙️",12,35],["🏢",28,34],["🏢",75,34],
-  ["🚦",88,65],["🌳",5,65],["☁️",50,12],["🛣️",50,88]
- ],
- objects:[
-  ["🚗","கார்"],["🚌","பேருந்து"],["🚲","மிதிவண்டி"],
-  ["🏍️","மோட்டார் சைக்கிள்"],["🚂","ரயில்"],["✈️","விமானம்"],
-  ["🚁","ஹெலிகாப்டர்"],["🚢","கப்பல்"],["🚜","டிராக்டர்"],["🚕","டாக்ஸி"]
- ]
+    name: "வாகன உலகம்",
+    english: "Vehicles",
+    background: "linear-gradient(#8dd4f3 0%,#d7effb 48%,#9fcf78 49%,#609d50 100%)",
+    scenery: ["🏙️","🏢","🌳","🚦","🌴"],
+    objects: [
+        ["🚗","கார்"],["🚌","பேருந்து"],["🚲","மிதிவண்டி"],
+        ["🏍️","மோட்டார் சைக்கிள்"],["🚕","டாக்ஸி"],
+        ["🚜","டிராக்டர்"],["🚑","ஆம்புலன்ஸ்"],
+        ["🚒","தீயணைப்பு வண்டி"],["🚂","ரயில்"],["✈️","விமானம்"]
+    ]
 },
 {
- title:"பறவைகள்", english:"Birds", theme:"birds",
- scenery:[
-  ["🌳",12,42],["🌳",87,40],["🪺",48,27],
-  ["🌼",18,83],["🌻",83,82],["☁️",30,12],["☀️",85,12]
- ],
- objects:[
-  ["🦚","மயில்"],["🦜","கிளி"],["🦆","வாத்து"],
-  ["🦉","ஆந்தை"],["🐦","சிட்டுக்குருவி"],["🦅","கழுகு"],
-  ["🦢","அன்னம்"],["🐧","பென்குயின்"],["🐓","சேவல்"],["🕊️","புறா"]
- ]
+    name: "பறவைகள்",
+    english: "Birds",
+    background: "linear-gradient(#8bd6f7 0%,#d7f3ff 55%,#9ed477 56%,#5caa4d 100%)",
+    scenery: ["🌳","🌴","🌳","🌼","🌿"],
+    objects: [
+        ["🦜","கிளி"],["🦚","மயில்"],["🦆","வாத்து"],
+        ["🐓","சேவல்"],["🦉","ஆந்தை"],["🕊️","புறா"],
+        ["🐦","சிட்டுக்குருவி"],["🦢","அன்னப்பறவை"],
+        ["🦩","ஃபிளமிங்கோ"],["🦅","கழுகு"]
+    ]
 },
 {
- title:"கடல் உலகம்", english:"Ocean", theme:"ocean",
- scenery:[
-  ["🪸",10,78],["🪸",90,78],["🌿",25,87],
-  ["🫧",30,18],["🫧",72,23],["🐚",50,86],["🪨",50,74]
- ],
- objects:[
-  ["🐟","மீன்"],["🐬","டால்பின்"],["🐳","திமிங்கலம்"],
-  ["🦀","நண்டு"],["🐙","ஆக்டோபஸ்"],["🦈","சுறா"],
-  ["🦐","இறால்"],["🐢","ஆமை"],["🪼","ஜெல்லி மீன்"],["🐚","சிப்பி"]
- ]
+    name: "கடல் உலகம்",
+    english: "Ocean",
+    background: "linear-gradient(#8bdcf5 0%,#bdeefa 35%,#48b9d4 36%,#087fa7 100%)",
+    scenery: ["☀️","⛵","🌊","🪸","🪸"],
+    objects: [
+        ["🐠","மீன்"],["🐬","டால்பின்"],["🐢","ஆமை"],
+        ["🦀","நண்டு"],["🐙","ஆக்டோபஸ்"],["🦈","சுறா"],
+        ["🐳","திமிங்கலம்"],["🦑","கணவாய்"],
+        ["🪼","ஜெல்லிமீன்"],["🐚","சங்கு"]
+    ]
 },
 {
- title:"இயற்கை", english:"Nature", theme:"nature",
- scenery:[
-  ["🌳",10,42],["🌲",88,42],["🏔️",50,28],
-  ["🌼",12,83],["🌸",87,82],["☀️",80,12],["☁️",24,13]
- ],
- objects:[
-  ["🌞","சூரியன்"],["🌙","நிலா"],["⭐","நட்சத்திரம்"],
-  ["🌈","வானவில்"],["🌳","மரம்"],["🌸","மலர்"],
-  ["🍄","காளான்"],["🪨","கல்"],["🌊","அருவி"],["☁️","மேகம்"]
- ]
+    name: "இயற்கை",
+    english: "Nature",
+    background: "linear-gradient(#8bd7f5 0%,#d9f3ff 48%,#9bd46f 49%,#4f9b47 100%)",
+    scenery: ["🌳","🌲","🌴","⛰️","🌼","🌿"],
+    objects: [
+        ["🌞","சூரியன்"],["🌈","வானவில்"],["🌙","நிலா"],
+        ["⭐","நட்சத்திரம்"],["🌻","சூரியகாந்தி"],
+        ["🌹","ரோஜா"],["🍄","காளான்"],
+        ["🦋","வண்ணத்துப்பூச்சி"],["🐝","தேனீ"],["🌵","கள்ளிச்செடி"]
+    ]
 },
 {
- title:"விளையாட்டு மைதானம்", english:"Playground", theme:"nature",
- scenery:[
-  ["🛝",17,57],["🎠",48,50],["🌳",87,37],
-  ["⚽",50,86],["🌼",10,85],["☀️",85,12],["☁️",28,13]
- ],
- objects:[
-  ["⚽","கால்பந்து"],["🏀","கூடைப்பந்து"],["🪁","பட்டம்"],
-  ["🚲","மிதிவண்டி"],["🛝","சறுக்கு விளையாட்டு"],["🎾","டென்னிஸ் பந்து"],
-  ["🧸","கரடி பொம்மை"],["🪀","பம்பரம்"],["🎈","பலூன்"],["🛴","ஸ்கூட்டர்"]
- ]
+    name: "விளையாட்டு மைதானம்",
+    english: "Playground",
+    background: "linear-gradient(#8bd7f5 0%,#d9f3ff 48%,#a5d77a 49%,#64aa4c 100%)",
+    scenery: ["🎡","🌳","🌳","🌷","🌿"],
+    objects: [
+        ["⚽","கால்பந்து"],["🏀","கூடைப்பந்து"],["🏏","கிரிக்கெட் மட்டை"],
+        ["🛝","சறுக்குமரம்"],["🪁","பட்டம்"],
+        ["🚲","மிதிவண்டி"],["🛴","ஸ்கூட்டர்"],
+        ["🧸","பொம்மை"],["🎾","டென்னிஸ் பந்து"],["🪀","பம்பரம்"]
+    ]
 }
 ];
 
-/* -----------------------------------------------------
+/* =====================================================
    GAME STATE
------------------------------------------------------ */
+===================================================== */
 
-let playerName="";
-let currentLevel=0;
-let currentObject=0;
-let totalScore=0;
-let advancing=false;
-let gameStarted=false;
+let playerName = "நண்பா";
+let currentLevel = 0;
+let foundCount = 0;
+let totalScore = 0;
+let currentTarget = null;
+let handLandmarker = null;
+let cameraStream = null;
+let cameraReady = false;
+let gameStarted = false;
+let lastSpoken = "";
+let dwellStart = 0;
+let dwellTarget = null;
+let animationFrame = null;
+let lastDetectionTime = 0;
 
-let handLandmarker=null;
-let cameraStream=null;
-let cameraRunning=false;
-let cameraStarting=false;
-let animationFrame=null;
-let lastVideoTime=-1;
+const scene = document.getElementById("scene");
+const objectsLayer = document.getElementById("objectsLayer");
+const handPointer = document.getElementById("handPointer");
+const prompt = document.getElementById("prompt");
 
-let hoverObject=null;
-let hoverStart=0;
+/* =====================================================
+   TAMIL VOICE
+===================================================== */
 
-const DWELL_TIME=850;
-const $=id=>document.getElementById(id);
-const video=$("cameraVideo");
-const pointer=$("handPointer");
+function speak(text) {
+    if (!("speechSynthesis" in window)) return;
 
-const positions=[
- [15,25],[38,24],[62,24],[85,25],[17,57],
- [40,58],[63,57],[85,58],[30,83],[70,83]
-];
+    speechSynthesis.cancel();
 
-/* -----------------------------------------------------
-   VOICE
------------------------------------------------------ */
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "ta-IN";
+    utterance.rate = 0.82;
+    utterance.pitch = 1.08;
+    utterance.volume = 1;
 
-function getTamilVoice(){
- return speechSynthesis.getVoices().find(v=>
-  v.lang && v.lang.toLowerCase().startsWith("ta")
- )||null;
+    const voices = speechSynthesis.getVoices();
+    const tamilVoice = voices.find(v => v.lang.toLowerCase().startsWith("ta"));
+
+    if (tamilVoice) utterance.voice = tamilVoice;
+
+    speechSynthesis.speak(utterance);
 }
 
-function speak(text){
- return new Promise(resolve=>{
-  if(!("speechSynthesis" in window)){resolve();return;}
-  speechSynthesis.cancel();
+function sayTarget() {
+    if (!currentTarget) return;
 
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang="ta-IN";
-  u.rate=.83;
-  u.pitch=1.08;
+    const name = currentTarget.name;
+    lastSpoken = name;
 
-  const voice=getTamilVoice();
-  if(voice)u.voice=voice;
-
-  u.onend=resolve;
-  u.onerror=resolve;
-  speechSynthesis.speak(u);
- });
-
+    speak(`${playerName}, ${name} எங்கே இருக்கிறது? கண்டுபிடி!`);
 }
 
-function delay(ms){
- return new Promise(resolve=>setTimeout(resolve,ms));
+/* =====================================================
+   SCENE DECORATION
+===================================================== */
+
+function createScenery(items) {
+    scene.querySelectorAll(".extra-scenery").forEach(e => e.remove());
+
+    const positions = [
+        [5, 45], [25, 38], [48, 43], [74, 42], [93, 45], [55, 82]
+    ];
+
+    items.forEach((emoji, index) => {
+        const element = document.createElement("div");
+        element.className = "scenery extra-scenery";
+        element.textContent = emoji;
+
+        const pos = positions[index % positions.length];
+        element.style.left = pos[0] + "%";
+        element.style.top = pos[1] + "%";
+        element.style.fontSize = "clamp(40px, 7vw, 85px)";
+
+        scene.appendChild(element);
+    });
 }
 
-/* -----------------------------------------------------
-   RENDER SCENE
------------------------------------------------------ */
+/* =====================================================
+   BUILD LEVEL
+===================================================== */
 
-function renderScene(){
- const level=levels[currentLevel];
+function loadLevel() {
+    const level = levels[currentLevel];
 
- $("scene").className="scene "+level.theme;
+    foundCount = 0;
+    currentTarget = null;
+    dwellTarget = null;
+    dwellStart = 0;
 
- const scenery=$("scenery");
- scenery.innerHTML="";
+    scene.style.background = level.background;
+    objectsLayer.innerHTML = "";
 
- level.scenery.forEach(item=>{
-  const el=document.createElement("div");
-  el.className="scenery-item";
-  el.textContent=item[0];
-  el.style.left=item[1]+"%";
-  el.style.top=item[2]+"%";
-  scenery.appendChild(el);
- });
+    createScenery(level.scenery);
 
- const layer=$("targetLayer");
- layer.innerHTML="";
+    document.getElementById("levelText").textContent =
+        `நிலை ${currentLevel + 1} / ${levels.length} - ${level.name}`;
 
- level.objects.forEach((obj,index)=>{
-  const button=document.createElement("button");
-  button.className="target-object";
-  button.dataset.index=index;
+    document.getElementById("score").textContent = totalScore;
 
-  const pos=positions[index];
-  button.style.left=pos[0]+"%";
-  button.style.top=pos[1]+"%";
+    level.objects.forEach((object, index) => {
+        const [emoji, name] = object;
+        const [x, y] = positions[index];
 
-  const emoji=document.createElement("div");
-  emoji.className="target-emoji";
-  emoji.textContent=obj[0];
+        const button = document.createElement("button");
+        button.className = "target-object";
+        button.style.left = x + "%";
+        button.style.top = y + "%";
+        button.dataset.index = index;
+        button.dataset.name = name;
 
-  const name=document.createElement("div");
-  name.className="target-name";
-  name.textContent=obj[1];
+        button.innerHTML = `
+            <span class="target-emoji">${emoji}</span>
+            <span class="target-name">${name}</span>
+        `;
 
-  button.append(emoji,name);
+        button.addEventListener("click", () => {
+            selectObject(button);
+        });
 
-  button.addEventListener("click",()=>{
-   if(gameStarted&&!advancing)checkObject(index);
-  });
+        objectsLayer.appendChild(button);
+    });
 
-  layer.appendChild(button);
- });
+    document.getElementById("progressInner").style.width = "0%";
 
- updateHeader();
- showQuestion();
+    const levelName = level.name;
+    prompt.textContent = `${levelName} - கண்டுபிடி!`;
+
+    setTimeout(() => sayTarget(), 600);
 }
 
-function updateHeader(){
- $("levelStatus").textContent=
-  `நிலை ${currentLevel+1} / 10`;
+/* =====================================================
+   OBJECT SELECTION
+===================================================== */
 
- $("score").textContent=totalScore;
- $("objectStatus").textContent=
-  `பொருள் ${currentObject+1} / 10`;
+function selectObject(button) {
+    if (!gameStarted || button.classList.contains("found")) return;
 
- $("progressFill").style.width=
-  `${currentObject*10}%`;
+    const buttons = [...document.querySelectorAll(".target-object")];
+    const index = Number(button.dataset.index);
+
+    // Only the currently requested object is accepted.
+    if (!currentTarget || index !== currentTarget.index) {
+        speak(`${playerName}, அது இல்லை. ${currentTarget ? currentTarget.name : ""} கண்டுபிடி!`);
+        return;
+    }
+
+    button.classList.add("found");
+    button.classList.remove("highlight");
+
+    foundCount++;
+    totalScore += 10;
+
+    document.getElementById("score").textContent = totalScore;
+
+    document.getElementById("progressInner").style.width =
+        (foundCount * 10) + "%";
+
+    speak(`சபாஷ் ${playerName}! மிக அருமை!`);
+
+    dwellTarget = null;
+    dwellStart = 0;
+
+    if (foundCount >= 10) {
+        setTimeout(completeLevel, 1000);
+    } else {
+        setTimeout(chooseNextTarget, 1400);
+    }
 }
 
-function showQuestion(){
- const obj=levels[currentLevel].objects[currentObject];
- $("targetText").textContent=`${obj[0]} ${obj[1]}`;
- $("objectStatus").textContent=
-  `பொருள் ${currentObject+1} / 10`;
- updateHeader();
+/* =====================================================
+   SELECT NEXT OBJECT
+===================================================== */
+
+function chooseNextTarget() {
+    if (!gameStarted) return;
+
+    const buttons = [...document.querySelectorAll(".target-object")];
+    const remaining = buttons.filter(b => !b.classList.contains("found"));
+
+    if (remaining.length === 0) return;
+
+    const button = remaining[0];
+    const index = Number(button.dataset.index);
+    const object = levels[currentLevel].objects[index];
+
+    currentTarget = {
+        index: index,
+        name: object[1],
+        emoji: object[0],
+        button: button
+    };
+
+    buttons.forEach(b => b.classList.remove("highlight"));
+
+    button.classList.add("highlight");
+
+    prompt.textContent =
+        `${playerName}, ${currentTarget.name} எங்கே இருக்கிறது?`;
+
+    setTimeout(sayTarget, 300);
 }
 
-/* -----------------------------------------------------
-   START
------------------------------------------------------ */
-
-async function startGame(){
- playerName=$("playerName").value.trim();
-
- if(!playerName){
-  alert("தயவுசெய்து உங்கள் பெயரை எழுதுங்கள்!");
-  $("playerName").focus();
-  return;
- }
-
- if(gameStarted)return;
-
- try{
-  if(document.documentElement.requestFullscreen){
-   await document.documentElement.requestFullscreen().catch(()=>{});
-  }
-  if(screen.orientation?.lock){
-   await screen.orientation.lock("landscape").catch(()=>{});
-  }
- }catch(e){}
-
- $("welcomeOverlay").style.display="none";
-
- currentLevel=0;
- currentObject=0;
- totalScore=0;
- advancing=false;
- gameStarted=true;
-
- renderScene();
-
- $("footer").textContent=
-  `${playerName} • MotionPlay`;
-
- const cameraOK=await startCamera();
-
- if(!cameraOK){
-  $("footer").textContent=
-   "திரையைத் தொட்டு விளையாடலாம்!";
- }
-
- await speak(`வணக்கம் ${playerName}! விளையாடலாம்!`);
- await askQuestion();
-}
-
-async function askQuestion(){
- if(!gameStarted||advancing)return;
-
- const obj=levels[currentLevel].objects[currentObject];
-
- await speak(
-  `${playerName}, ${obj[1]} எங்கே இருக்கிறது? கண்டுபிடி!`
- );
-}
-
-/* -----------------------------------------------------
-   FIND OBJECT
------------------------------------------------------ */
-
-async function checkObject(index){
- if(!gameStarted||advancing)return;
-
- if(index!==currentObject){
-  await speak("இல்லை! மீண்டும் முயற்சி செய்!");
-  return;
- }
-
- advancing=true;
-
- const target=$("targetLayer").querySelector(
-  `[data-index="${index}"]`
- );
-
- if(target)target.classList.add("found");
-
- totalScore+=10;
- $("score").textContent=totalScore;
-
- const obj=levels[currentLevel].objects[currentObject];
-
- await speak(`சூப்பர் ${playerName}! ${obj[1]} சரியாகக் கண்டுபிடித்தாய்!`);
- await delay(500);
-
- currentObject++;
-
- if(currentObject>=10){
-  await finishLevel();
-  return;
- }
-
- showQuestion();
- advancing=false;
- await askQuestion();
-}
-
-/* -----------------------------------------------------
+/* =====================================================
    LEVEL COMPLETION
------------------------------------------------------ */
+===================================================== */
 
-async function finishLevel(){
- advancing=true;
+function completeLevel() {
+    currentTarget = null;
+    dwellTarget = null;
+    handPointer.classList.remove("active");
 
- $("progressFill").style.width="100%";
+    if (currentLevel === levels.length - 1) {
+        document.getElementById("finalScoreText").textContent =
+            `${playerName}, உன் மதிப்பெண்: ${totalScore} / 1000`;
 
- if(currentLevel<9){
-  $("completeIcon").textContent="🎉";
-  $("completeTitle").textContent="அருமை!";
-  $("completionMessage").textContent=
-   `${levels[currentLevel].title} முடிந்தது!`;
+        document.getElementById("gameCompleteOverlay").classList.remove("hidden");
+        speak(`வாழ்த்துகள் ${playerName}! எல்லா நிலைகளையும் முடித்துவிட்டாய்!`);
+        return;
+    }
 
-  $("completionDescription").textContent=
-   `மிகவும் நன்றாக விளையாடினாய் ${playerName}! அடுத்த உலகத்திற்குச் செல்லலாம்.`;
+    document.getElementById("levelCompleteText").textContent =
+        `${playerName}, ${levels[currentLevel].name} நிலையை முடித்துவிட்டாய்!`;
 
-  $("nextBtn").textContent="அடுத்த நிலை ▶";
- }else{
-  $("completeIcon").textContent="🏆";
-  $("completeTitle").textContent="வெற்றி!";
-  $("completionMessage").textContent=
-   "அனைத்து 10 நிலைகளும் முடிந்துவிட்டன!";
+    document.getElementById("levelScoreText").textContent =
+        `இந்த நிலையில் 100 மதிப்பெண்கள்! மொத்தம் ${totalScore}`;
 
-  $("completionDescription").textContent=
-   `${playerName}, 100 பொருட்களையும் கண்டுபிடித்துவிட்டாய்! மதிப்பெண்: ${totalScore}`;
+    document.getElementById("levelOverlay").classList.remove("hidden");
 
-  $("nextBtn").textContent="மீண்டும் விளையாடு ↻";
- }
-
- $("completionOverlay").style.display="flex";
-
- if(currentLevel<9){
-  await speak(`வாழ்த்துகள் ${playerName}! இந்த நிலையை முடித்துவிட்டாய்!`);
- }else{
-  await speak(`அற்புதம் ${playerName}! நூறு பொருட்களையும் கண்டுபிடித்துவிட்டாய்! உன் மதிப்பெண் ${totalScore}!`);
- }
+    speak(`அருமை ${playerName}! அடுத்த நிலைக்குச் செல்லலாம்!`);
 }
 
-async function nextLevel(){
- $("completionOverlay").style.display="none";
+/* =====================================================
+   CAMERA AND MEDIAPIPE
+===================================================== */
 
- if(currentLevel>=9){
-  currentLevel=0;
-  currentObject=0;
-  totalScore=0;
- }else{
-  currentLevel++;
-  currentObject=0;
- }
+async function setupCamera() {
+    const status = document.getElementById("cameraStatus");
 
- advancing=false;
- renderScene();
+    try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Camera is not available. Open this page using HTTPS.");
+        }
 
- await speak(`${levels[currentLevel].title}!`);
- await askQuestion();
+        status.textContent = "கேமரா திறக்கப்படுகிறது...";
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 }
+            },
+            audio: false
+        });
+
+        const video = document.createElement("video");
+        video.srcObject = cameraStream;
+        video.autoplay = true;
+        video.muted = true;
+        video.playsInline = true;
+
+        await video.play();
+
+        window.gameVideo = video;
+
+        status.textContent = "கை அசைவைத் தயார் செய்கிறோம்...";
+
+        const vision = await FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: {
+                modelAssetPath:
+                    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            numHands: 1
+        });
+
+        cameraReady = true;
+        status.textContent = "கேமரா தயார்!";
+        detectHands();
+
+    } catch (error) {
+        console.error(error);
+        status.textContent = "கேமரா கிடைக்கவில்லை. தொடுதலைப் பயன்படுத்தலாம்.";
+    }
 }
 
-async function resetLevel(){
- if(!gameStarted)return;
+/* =====================================================
+   HAND TRACKING
+===================================================== */
 
- speechSynthesis.cancel();
- $("completionOverlay").style.display="none";
+function detectHands() {
+    if (!cameraReady || !window.gameVideo || !handLandmarker) return;
 
- currentObject=0;
- advancing=false;
- renderScene();
+    const video = window.gameVideo;
 
- await speak(`${playerName}, மீண்டும் தொடங்கலாம்!`);
- await askQuestion();
+    if (video.readyState >= 2) {
+        const now = performance.now();
+
+        if (now - lastDetectionTime > 35) {
+            lastDetectionTime = now;
+
+            try {
+                const result = handLandmarker.detectForVideo(video, now);
+
+                if (result.landmarks && result.landmarks.length > 0) {
+                    const finger = result.landmarks[0][8];
+
+                    // Mirror camera coordinates.
+                    const x = 1 - finger.x;
+                    const y = finger.y;
+
+                    movePointer(x, y);
+                } else {
+                    handPointer.classList.remove("active");
+                    dwellTarget = null;
+                    dwellStart = 0;
+                }
+            } catch (e) {
+                console.warn("Hand tracking:", e);
+            }
+        }
+    }
+
+    animationFrame = requestAnimationFrame(detectHands);
 }
 
-async function goHome(){
- gameStarted=false;
- advancing=false;
+/* =====================================================
+   POINTER MOVEMENT AND DWELL
+===================================================== */
 
- speechSynthesis.cancel();
- stopCamera();
+function movePointer(x, y) {
+    const rect = scene.getBoundingClientRect();
 
- $("completionOverlay").style.display="none";
- $("welcomeOverlay").style.display="flex";
- pointer.classList.remove("active");
+    const px = rect.left + x * rect.width;
+    const py = rect.top + y * rect.height;
 
- try{
-  if(document.fullscreenElement)await document.exitFullscreen();
-  screen.orientation?.unlock?.();
- }catch(e){}
+    handPointer.style.left = px + "px";
+    handPointer.style.top = py + "px";
+    handPointer.classList.add("active");
+
+    if (!gameStarted || !currentTarget) return;
+
+    const targetRect = currentTarget.button.getBoundingClientRect();
+
+    const inside =
+        px >= targetRect.left &&
+        px <= targetRect.right &&
+        py >= targetRect.top &&
+        py <= targetRect.bottom;
+
+    if (inside) {
+        if (dwellTarget !== currentTarget.button) {
+            dwellTarget = currentTarget.button;
+            dwellStart = performance.now();
+        }
+
+        const elapsed = performance.now() - dwellStart;
+
+        if (elapsed >= 850) {
+            selectObject(currentTarget.button);
+        }
+    } else {
+        dwellTarget = null;
+        dwellStart = 0;
+    }
 }
 
-/* -----------------------------------------------------
-   MEDIAPIPE CAMERA
------------------------------------------------------ */
+/* =====================================================
+   START GAME
+===================================================== */
 
-async function initializeHandTracking(){
- if(handLandmarker)return true;
+async function startGame() {
+    playerName =
+        document.getElementById("playerName").value.trim() || "நண்பா";
 
- try{
-  const vision=await FilesetResolver.forVisionTasks(
-   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-  );
+    document.getElementById("playerDisplay").textContent = "👦 " + playerName;
 
-  handLandmarker=await HandLandmarker.createFromOptions(
-   vision,
-   {
-    baseOptions:{
-     modelAssetPath:
-      "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-     delegate:"GPU"
-    },
-    runningMode:"VIDEO",
-    numHands:1
-   }
-  );
+    document.getElementById("startOverlay").classList.add("hidden");
 
-  return true;
- }catch(e){
-  console.error(e);
-  handLandmarker=null;
-  return false;
- }
+    gameStarted = true;
+    currentLevel = 0;
+    totalScore = 0;
+
+    loadLevel();
+    chooseNextTarget();
+
+    setupCamera();
+
+    speak(`வணக்கம் ${playerName}! விளையாடத் தயாரா?`);
 }
 
-async function startCamera(){
- if(cameraRunning&&cameraStream)return true;
- if(cameraStarting)return false;
+/* =====================================================
+   BUTTONS
+===================================================== */
 
- cameraStarting=true;
+document.getElementById("startBtn").addEventListener("click", startGame);
 
- try{
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Camera unavailable");
-  }
-
-  const ready=await initializeHandTracking();
-  if(!ready)throw new Error("Hand tracking unavailable");
-
-  cameraStream=await navigator.mediaDevices.getUserMedia({
-   audio:false,
-   video:{
-    facingMode:"user",
-    width:{ideal:640},
-    height:{ideal:480}
-   }
-  });
-
-  video.srcObject=cameraStream;
-  await video.play();
-
-  cameraRunning=true;
-  cameraStarting=false;
-  lastVideoTime=-1;
-
-  detectHands();
-  $("footer").textContent="கையை நகர்த்தி பொருளைக் கண்டுபிடி!";
-
-  return true;
- }catch(e){
-  console.error("Camera error",e);
-  cameraStarting=false;
-  stopCamera();
-  return false;
- }
-}
-
-function stopCamera(){
- cameraRunning=false;
- cameraStarting=false;
-
- if(animationFrame){
-  cancelAnimationFrame(animationFrame);
-  animationFrame=null;
- }
-
- if(cameraStream){
-  cameraStream.getTracks().forEach(t=>t.stop());
-  cameraStream=null;
- }
-
- video.srcObject=null;
- pointer.classList.remove("active");
- clearHover();
-}
-
-function detectHands(){
- if(!cameraRunning||!handLandmarker)return;
-
- if(video.readyState>=2&&video.currentTime!==lastVideoTime){
-  lastVideoTime=video.currentTime;
-
-  try{
-   const result=handLandmarker.detectForVideo(
-    video,performance.now()
-   );
-
-   if(result.landmarks?.length){
-    const tip=result.landmarks[0][8];
-
-    const x=(1-tip.x)*window.innerWidth;
-    const y=tip.y*window.innerHeight;
-
-    movePointer(x,y);
-   }else{
-    pointer.classList.remove("active");
-    clearHover();
-   }
-  }catch(e){console.error(e);}
- }
-
- animationFrame=requestAnimationFrame(detectHands);
-}
-
-/* -----------------------------------------------------
-   POINTER SELECTION
------------------------------------------------------ */
-
-function movePointer(x,y){
- if(!gameStarted||advancing)return;
-
- pointer.classList.add("active");
- pointer.style.left=x+"px";
- pointer.style.top=y+"px";
-
- const elements=document.querySelectorAll(".target-object");
- let found=null;
-
- for(const el of elements){
-  const rect=el.getBoundingClientRect();
-
-  if(x>=rect.left&&x<=rect.right&&
-     y>=rect.top&&y<=rect.bottom){
-   found=el;
-   break;
-  }
- }
-
- if(!found){
-  clearHover();
-  return;
- }
-
- const index=Number(found.dataset.index);
-
- if(index!==currentObject){
-  clearHover();
-  return;
- }
-
- if(hoverObject!==found){
-  clearHover();
-  hoverObject=found;
-  hoverStart=performance.now();
-  found.classList.add("highlight");
- }
-
- if(performance.now()-hoverStart>=DWELL_TIME){
-  clearHover();
-  checkObject(index);
- }
-}
-
-function clearHover(){
- if(hoverObject)hoverObject.classList.remove("highlight");
- hoverObject=null;
- hoverStart=0;
-}
-
-/* -----------------------------------------------------
-   EVENTS
------------------------------------------------------ */
-
-$("startBtn").addEventListener("click",startGame);
-$("nextBtn").addEventListener("click",nextLevel);
-$("resetBtn").addEventListener("click",resetLevel);
-$("homeBtn").addEventListener("click",goHome);
-
-$("playerName").addEventListener("keydown",e=>{
- if(e.key==="Enter")startGame();
+document.getElementById("repeatBtn").addEventListener("click", () => {
+    if (currentTarget) sayTarget();
 });
 
-speechSynthesis?.getVoices?.();
+document.getElementById("resetBtn").addEventListener("click", () => {
+    if (!gameStarted) return;
 
-renderScene();
+    loadLevel();
+    chooseNextTarget();
+
+    speak(`${playerName}, மீண்டும் விளையாடுவோம்!`);
+});
+
+document.getElementById("nextLevelBtn").addEventListener("click", () => {
+    document.getElementById("levelOverlay").classList.add("hidden");
+
+    currentLevel++;
+    loadLevel();
+    chooseNextTarget();
+});
+
+document.getElementById("playAgainBtn").addEventListener("click", () => {
+    document.getElementById("gameCompleteOverlay").classList.add("hidden");
+
+    currentLevel = 0;
+    totalScore = 0;
+
+    loadLevel();
+    chooseNextTarget();
+
+    speak(`வாருங்கள் ${playerName}, மீண்டும் விளையாடுவோம்!`);
+});
+
+/* =====================================================
+   CLEANUP
+===================================================== */
+
+window.addEventListener("beforeunload", () => {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+    }
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+});
+
+/* Load available Tamil voices */
+if ("speechSynthesis" in window) {
+    speechSynthesis.onvoiceschanged = () => {};
+}
 </script>
 </body>
 </html>
