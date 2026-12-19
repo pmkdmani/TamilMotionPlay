@@ -181,6 +181,7 @@ button {
 
 </main>
 
+  <!-- First Java script section -->  
 <script>
 const cameraPreview = document.getElementById("cameraPreview");
 const cameraStatus = document.getElementById("cameraStatus");
@@ -227,7 +228,8 @@ let running = false;
 let letters = [];
 let animationId;
 let spawnTimer;
-
+let handTargetX = null;
+    
 const tamilLetters = ["அ", "ஆ", "இ", "ஈ", "உ", "ஊ"];
 
 function speak(text) {
@@ -255,6 +257,12 @@ function moveBasket(clientX) {
     basket.style.left = x + "px";
 }
 
+    window.addEventListener("motionplay-handmove", function(event) {
+    const position = Math.max(0, Math.min(1, event.detail.x));
+
+    handTargetX = position * (game.clientWidth - basket.offsetWidth);
+});
+    
 game.addEventListener("pointermove", function(event) {
     if (!running) return;
     moveBasket(event.clientX);
@@ -289,6 +297,15 @@ function createLetter() {
 function updateGame() {
     if (!running) return;
 
+    if (handTargetX !== null) {
+    const currentX = basket.offsetLeft;
+
+    // Smooth but responsive movement
+    const newX = currentX + (handTargetX - currentX) * 0.75;
+
+    basket.style.left = newX + "px";
+}
+    
     const basketLeft = basket.offsetLeft;
     const basketRight = basketLeft + basket.offsetWidth;
     const basketTop = basket.offsetTop;
@@ -359,6 +376,8 @@ function stopGame() {
 }
 </script>
 
+<!-- Second Javascript Module -->
+    
 <script type="module">
 import {
     FilesetResolver,
@@ -438,6 +457,14 @@ function detectHand() {
 
         // Highlight index fingertip (landmark 8)
         const tip = hand[8];
+
+        window.dispatchEvent(
+    new CustomEvent("motionplay-handmove", {
+        detail: {
+            x: 1 - tip.x
+        }
+    })
+);
 
         ctx.beginPath();
         ctx.arc(
