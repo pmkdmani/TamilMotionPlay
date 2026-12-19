@@ -460,9 +460,27 @@
               ஒவ்வொரு எழுத்துக்கும் 20 முறை பிடிக்க வேண்டும்.
             </div>
 
+            <input
+              type="text"
+              id="playerName"
+              placeholder="உன் பெயரை எழுதவும்"
+              maxlength="20"
+              style="
+                width:100%;
+                padding:14px;
+                margin:10px 0 18px;
+                border:2px solid #c9e2f6;
+                border-radius:12px;
+                font-size:20px;
+                text-align:center;
+                font-family:inherit;
+              "
+            >
+            
             <button class="action-button" id="overlayStart">
               விளையாடலாம்!
             </button>
+            
           </div>
         </div>
 
@@ -524,7 +542,8 @@
     let totalScore = 0;
     let gameRunning = false;
     let gameCompleted = false;
-
+    let playerName = "நண்பா";
+    
     let fallingLetters = [];
     let lastSpawnTime = 0;
     let animationFrame = null;
@@ -622,6 +641,14 @@
     }
 
     function startGame() {
+      
+      const nameInput = document.getElementById("playerName");
+
+      if (nameInput && nameInput.value.trim() !== "") {
+          playerName = nameInput.value.trim();
+      }
+
+nameInput.style.display = "none";
       if (gameCompleted) {
         resetGame();
       }
@@ -630,7 +657,7 @@
       gameRunning = true;
       lastSpawnTime = 0;
       message.textContent = "சரியான எழுத்தைப் பிடி!";
-      speak("சரியான எழுத்தைப் பிடி!");
+      speak(playerName + "சரியான எழுத்தைப் பிடி!");
 
       if (animationFrame) {
         cancelAnimationFrame(animationFrame);
@@ -653,7 +680,9 @@
 
     function resetGame() {
       stopGame();
-
+      document.getElementById("playerName").style.display = "block";
+      document.getElementById("playerName").value = "";
+      playerName = "நண்பா";
       currentLetterIndex = 0;
       correctCount = 0;
       totalScore = 0;
@@ -780,7 +809,7 @@
       updateDisplay();
 
       message.textContent = "அருமை! சரியாகப் பிடித்தாய்!";
-      speak("அருமை! சரியாகப் பிடித்தாய்!");
+      speak(playerName + "அருமை! சரியாகப் பிடித்தாய்!");
 
       if (correctCount >= targetLimit) {
         completeLetter();
@@ -804,7 +833,7 @@
         );
 
         message.textContent = "வாழ்த்துகள்!";
-        speak("அற்புதம்! எல்லா உயிரெழுத்துக்களையும் முடித்துவிட்டாய்!");
+        speak(playerName + "அற்புதம்! எல்லா உயிரெழுத்துக்களையும் முடித்துவிட்டாய்!");
         return;
       }
 
@@ -823,7 +852,7 @@
       );
 
       message.textContent = completedLetter + " முடிந்தது!";
-      speak("அருமை! அடுத்த எழுத்து " + nextLetter);
+      speak(playerName + "அருமை! அடுத்த எழுத்து " + nextLetter);
     }
 
     // Touch and mouse backup controls
@@ -851,7 +880,7 @@
 
     document.getElementById("restartButton").addEventListener("click", () => {
       resetGame();
-      speak("மீண்டும் விளையாடலாம்!");
+      speak(playerName + "மீண்டும் விளையாடலாம்!");
     });
 
     buildVowelList();
@@ -929,7 +958,7 @@
 
         detectHands();
 
-        speak("கேமரா தயாராக உள்ளது. உங்கள் விரலை அசைக்கவும்.");
+        speak(playerName + "கேமரா தயாராக உள்ளது. உங்கள் விரலை அசைக்கவும்.");
       } catch (error) {
         console.error(error);
         cameraButton.textContent = "மீண்டும் கேமராவை தொடங்கு";
