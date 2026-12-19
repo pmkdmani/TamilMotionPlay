@@ -359,11 +359,188 @@ button, input { font-family: inherit; }
 
 .hidden { display: none !important; }
 
-@media (max-width: 650px) {
+
+/* LANDSCAPE MODE - Pixel and TV */
+@media (orientation: landscape) and (max-height: 600px) {
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .app {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    margin: 0;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .header {
+    flex: 0 0 auto;
+    margin-bottom: 5px;
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: clamp(17px, 4vh, 25px);
+  }
+
+  .stats {
+    gap: 6px;
+  }
+
+  .stat {
+    padding: 3px 10px;
+  }
+
+  .stat small {
+    font-size: 10px;
+  }
+
+  .stat strong {
+    font-size: clamp(15px, 4vh, 21px);
+  }
+
+  .question {
+    flex: 0 0 auto;
+    margin-bottom: 6px;
+    padding: 4px 8px;
+  }
+
+  .question small {
+    font-size: clamp(10px, 2.5vh, 13px);
+  }
+
+  .question strong {
+    font-size: clamp(18px, 4.5vh, 29px);
+    line-height: 1.15;
+  }
+
+  .scene {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+    aspect-ratio: auto;
+    border-width: 3px;
+    border-radius: 15px;
+  }
+
+  .scene-object {
+    width: clamp(58px, 10vh, 92px);
+    height: clamp(64px, 21vh, 94px);
+    border-radius: 13px;
+  }
+
+  .scene-object .emoji {
+    font-size: clamp(34px, 9vh, 52px);
+  }
+
+  .scene-object .object-label {
+    font-size: clamp(9px, 2.5vh, 13px);
+    padding: 1px 5px;
+  }
+
+  .sun {
+    font-size: clamp(28px, 8vh, 48px);
+  }
+
+  .cloud {
+    font-size: clamp(24px, 7vh, 40px);
+  }
+
+  .controls {
+    flex: 0 0 auto;
+    gap: 7px;
+    margin: 6px 0 3px;
+  }
+
+  .action {
+    padding: 7px 13px;
+    border-radius: 10px;
+    font-size: clamp(12px, 3vh, 16px);
+    box-shadow: 0 2px #1e5e8d;
+  }
+
+  .action.secondary {
+    box-shadow: 0 2px #b9d8eb;
+  }
+
+  .message {
+    flex: 0 0 auto;
+    min-height: 18px;
+    font-size: clamp(11px, 2.8vh, 16px);
+    line-height: 1.2;
+  }
+
+  .camera-box {
+    width: clamp(72px, 18vh, 105px);
+    right: 7px;
+    bottom: 7px;
+  }
+
+  .overlay {
+    padding: 7px;
+  }
+
+  .overlay-card {
+    width: min(420px, 92%);
+    padding: 10px 16px;
+    border-radius: 16px;
+  }
+
+  .overlay-title {
+    font-size: clamp(18px, 4.5vh, 27px);
+  }
+
+  .overlay-emoji {
+    font-size: clamp(34px, 9vh, 55px);
+    margin: 2px;
+  }
+
+  .overlay-text {
+    font-size: clamp(12px, 3vh, 16px);
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  #playerName {
+    padding: 7px;
+    margin: 5px 0 8px;
+    font-size: 16px;
+  }
+}
+
+/* PORTRAIT MODE - Mobile */
+@media (orientation: portrait) and (max-width: 650px) {
+
+  html, body {
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  .app {
+    padding: 10px;
+  }
+
   .scene {
     min-height: 390px;
-    aspect-ratio: auto;
-    height: 58vh;
+    height: 58svh;
+    max-height: 620px;
   }
 
   .scene-object {
@@ -371,10 +548,15 @@ button, input { font-family: inherit; }
     height: 100px;
   }
 
-  .scene-object .emoji { font-size: 48px; }
+  .scene-object .emoji {
+    font-size: 48px;
+  }
 
-  .camera-box { width: 100px; }
+  .camera-box {
+    width: 100px;
+  }
 }
+
 </style>
 </head>
 
