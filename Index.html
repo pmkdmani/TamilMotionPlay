@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotionPlay - தமிழ் விளையாட்டு</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f8ff;
+            text-align: center;
+        }
+
+        header {
+            background: #673ab7;
+            color: white;
+            padding: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .game-area {
+            padding: 30px 15px;
+        }
+
+        .letter {
+            font-size: 100px;
+            color: #ff5722;
+            margin: 25px;
+        }
+
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>MotionPlay</h1>
+        <p>தமிழ் விளையாட்டு உலகம்</p>
+    </header>
+
+    <main class="game-area">
+        <h2>அகர வேட்டை</h2>
+
+        <p>விளையாட தயாரா?</p>
+
+        <div class="letter">அ</div>
+
+        <button onclick="startGame()">
+            விளையாட்டை தொடங்கு
+        </button>
+
+        <p id="message"></p>
+    </main>
+
+    <script>
+        function startGame() {
+            document.getElementById("message").textContent =
+                "அ எழுத்தை தேட தயாராகுங்கள்!";
+        }
+    </script>
+
+</body>
+</html>
