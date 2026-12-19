@@ -2,489 +2,1012 @@
 <!DOCTYPE html>
 <html lang="ta">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MotionPlay - அகர வேட்டை</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eaf5ff">
+  <title>MotionPlay - அகர வேட்டை</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #eaf7ff;
-    text-align: center;
-}
+    body {
+      margin: 0;
+      font-family: "Noto Sans Tamil", "Latha", sans-serif;
+      background: linear-gradient(180deg, #eaf5ff, #f7fbff);
+      color: #18324b;
+      overflow-x: hidden;
+    }
 
-header {
-    background: #673ab7;
-    color: white;
-    padding: 15px;
-}
+    button {
+      font-family: inherit;
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+    }
 
-h1 {
-    margin: 0;
-}
+    .app {
+      width: min(1500px, 100%);
+      margin: auto;
+      padding: clamp(10px, 2vw, 24px);
+    }
 
-.game-area {
-    padding: 12px;
-}
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
 
-.info {
-    display: flex;
-    justify-content: space-around;
-    font-size: 20px;
-    font-weight: bold;
-    margin: 12px;
-}
+    .brand {
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 900;
+      color: #245b87;
+    }
 
-#game {
-    position: relative;
-    width: 100%;
-    max-width: 600px;
-    height: 430px;
-    margin: auto;
-    background: linear-gradient(#b3e5fc, #e1f5fe);
-    border: 4px solid #673ab7;
-    border-radius: 18px;
-    overflow: hidden;
-    touch-action: none;
-}
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-#basket {
-    position: absolute;
-    bottom: 12px;
-    left: 42%;
-    font-size: 55px;
-    width: 85px;
-    height: 65px;
-    line-height: 65px;
-    user-select: none;
-}
+    .stat {
+      background: white;
+      border: 2px solid #d8eafa;
+      border-radius: 16px;
+      padding: 8px 16px;
+      min-width: 105px;
+      text-align: center;
+      box-shadow: 0 3px 10px #315b7b12;
+    }
 
-.letter {
-    position: absolute;
-    top: -55px;
-    font-size: 42px;
-    font-weight: bold;
-    color: #e91e63;
-    user-select: none;
-}
+    .stat-label {
+      font-size: clamp(12px, 1.3vw, 16px);
+      color: #668198;
+    }
 
-#message {
-    font-size: 21px;
-    font-weight: bold;
-    color: #4a148c;
-    min-height: 30px;
-}
+    .stat-value {
+      font-size: clamp(20px, 2.2vw, 28px);
+      font-weight: 900;
+      color: #245b87;
+    }
 
-button {
-    background: #4caf50;
-    color: white;
-    border: none;
-    padding: 14px 28px;
-    font-size: 19px;
-    border-radius: 12px;
-    margin: 8px;
-}
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 16px;
+      align-items: stretch;
+    }
 
-.instructions {
-    font-size: 16px;
-}
+    .game-area {
+      position: relative;
+      min-height: 440px;
+      height: min(68vh, 720px);
+      overflow: hidden;
+      border: 3px solid #c9e2f6;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 15% 15%, #ffffff 0 4%, transparent 4.5%),
+        radial-gradient(circle at 80% 22%, #ffffff 0 5%, transparent 5.5%),
+        linear-gradient(180deg, #bfe5ff 0%, #e7f6ff 72%, #d7edcf 72%, #d7edcf 100%);
+      box-shadow: 0 8px 24px #315b7b18;
+    }
 
-#cameraPreview {
-    width: 240px;
-    max-width: 90%;
-    border: 4px solid #673ab7;
-    border-radius: 15px;
-    transform: scaleX(-1);
-    display: none;
-    margin: 12px auto;
-}
+    .game-area::before,
+    .game-area::after {
+      content: "";
+      position: absolute;
+      bottom: 27%;
+      width: 28%;
+      height: 12%;
+      border-radius: 50%;
+      background: #c4e4bd;
+      opacity: 0.8;
+    }
 
-#cameraStatus {
-    font-size: 17px;
-    color: #4a148c;
-}
+    .game-area::before {
+      left: -5%;
+    }
 
-#cameraBox {
-    display: none;
-    position: relative;
-    width: 240px;
-    max-width: 90%;
-    margin: 12px auto;
-}
+    .game-area::after {
+      right: -5%;
+    }
 
-#cameraPreview {
-    width: 100%;
-    display: block;
-    border: 4px solid #673ab7;
-    border-radius: 15px;
-    transform: scaleX(-1);
-}
+    .target-panel {
+      position: absolute;
+      z-index: 2;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 20px;
+      background: #ffffffed;
+      border: 2px solid #d4e9f8;
+      border-radius: 18px;
+      box-shadow: 0 3px 12px #315b7b12;
+      white-space: nowrap;
+    }
 
-#handCanvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    transform: scaleX(-1);
-    pointer-events: none;
-}
+    .target-caption {
+      font-size: clamp(14px, 1.5vw, 19px);
+      color: #55738b;
+    }
 
-    
-</style>
+    .target-letter {
+      font-size: clamp(34px, 5vw, 58px);
+      font-weight: 900;
+      color: #2369a0;
+      line-height: 1.1;
+    }
+
+    .falling-letter {
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: clamp(34px, 4.5vw, 54px);
+      font-weight: 900;
+      color: #315b87;
+      text-shadow: 0 2px 0 white;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .basket {
+      position: absolute;
+      z-index: 4;
+      bottom: 12px;
+      width: clamp(115px, 15%, 180px);
+      height: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 7px solid #a96c37;
+      border-top: 10px solid #c68b50;
+      border-radius: 12px 12px 42px 42px;
+      background: repeating-linear-gradient(
+        90deg,
+        #d9a56b 0 13px,
+        #c78d51 13px 19px
+      );
+      box-shadow: 0 5px 0 #8d592f;
+    }
+
+    .basket::before {
+      content: "";
+      position: absolute;
+      top: -19px;
+      left: -8px;
+      right: -8px;
+      height: 13px;
+      border-radius: 10px;
+      background: #b8793f;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: white;
+      border: 2px solid #d8eafa;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 3px 10px #315b7b10;
+    }
+
+    .panel-title {
+      color: #55738b;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress-number {
+      font-size: 30px;
+      color: #245b87;
+      font-weight: 900;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 13px;
+      background: #e7f0f7;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #63b78a;
+      border-radius: 20px;
+      transition: width 0.2s ease;
+    }
+
+    .vowel-list {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .vowel {
+      padding: 7px 2px;
+      text-align: center;
+      border-radius: 9px;
+      background: #edf5fb;
+      color: #638099;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .vowel.active {
+      background: #d9efff;
+      color: #1769a5;
+      outline: 2px solid #76b9e8;
+    }
+
+    .vowel.done {
+      background: #e0f4e7;
+      color: #38875a;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .action-button {
+      padding: 13px 24px;
+      border-radius: 14px;
+      font-size: clamp(16px, 1.7vw, 20px);
+      color: white;
+      background: #2879b7;
+      box-shadow: 0 4px 0 #1d5e91;
+    }
+
+    .action-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1d5e91;
+    }
+
+    .action-button.secondary {
+      color: #245b87;
+      background: #dceefa;
+      box-shadow: 0 4px 0 #b9d7eb;
+    }
+
+    .message {
+      min-height: 34px;
+      margin-top: 10px;
+      text-align: center;
+      font-size: clamp(17px, 2vw, 23px);
+      font-weight: 800;
+      color: #347d57;
+    }
+
+    .camera-box {
+      position: fixed;
+      z-index: 10;
+      right: 14px;
+      bottom: 14px;
+      width: 150px;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border: 3px solid white;
+      border-radius: 14px;
+      background: #18324b;
+      box-shadow: 0 4px 18px #18324b44;
+      display: none;
+    }
+
+    .camera-box video,
+    .camera-box canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+
+    .camera-label {
+      position: absolute;
+      z-index: 2;
+      left: 5px;
+      bottom: 4px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: white;
+      background: #18324bcc;
+      font: 11px Arial, sans-serif;
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 8;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: #eaf5ffe8;
+      text-align: center;
+    }
+
+    .overlay-card {
+      width: min(480px, 95%);
+      padding: clamp(20px, 4vw, 38px);
+      border: 3px solid #c9e2f6;
+      border-radius: 26px;
+      background: white;
+      box-shadow: 0 8px 28px #315b7b18;
+    }
+
+    .overlay-letter {
+      font-size: clamp(65px, 10vw, 105px);
+      line-height: 1.25;
+      color: #2369a0;
+      font-weight: 900;
+    }
+
+    .overlay-title {
+      font-size: clamp(23px, 3vw, 34px);
+      color: #245b87;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .overlay-text {
+      font-size: clamp(16px, 2vw, 20px);
+      color: #668198;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .game-area {
+        height: 58vh;
+        min-height: 390px;
+      }
+
+      .side-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .vowel-card {
+        grid-column: 1 / -1;
+      }
+
+      .camera-box {
+        width: 105px;
+        right: 8px;
+        bottom: 8px;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .app {
+        padding-top: 20px;
+      }
+
+      .game-area {
+        height: min(70vh, 760px);
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <main class="app">
 
-<header>
-    <h1>MotionPlay</h1>
-    <p>தமிழ் விளையாட்டு உலகம்</p>
-</header>
+    <header class="topbar">
+      <div class="brand">🌈 அகர வேட்டை</div>
 
-<main class="game-area">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">மொத்த மதிப்பெண்</div>
+          <div class="stat-value" id="score">0</div>
+        </div>
 
-    <h2>அகர வேட்டை</h2>
+        <div class="stat">
+          <div class="stat-label">எழுத்து</div>
+          <div class="stat-value" id="level">1 / 12</div>
+        </div>
+      </div>
+    </header>
 
-    <div class="info">
-        <div>🎯 இலக்கு: அ</div>
-        <div>⭐ மதிப்பெண்: <span id="score">0</span></div>
+    <section class="game-layout">
+
+      <div class="game-area" id="gameArea">
+
+        <div class="target-panel">
+          <span class="target-caption">இந்த எழுத்தைப் பிடி</span>
+          <span class="target-letter" id="targetLetter">அ</span>
+        </div>
+
+        <div class="basket" id="basket"></div>
+
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <div class="overlay-title" id="overlayTitle">
+              அகர வேட்டைக்கு வரவேற்கிறோம்!
+            </div>
+
+            <div class="overlay-letter" id="overlayLetter">அ</div>
+
+            <div class="overlay-text" id="overlayText">
+              சரியான தமிழ் எழுத்தைப் பிடி.
+              ஒவ்வொரு எழுத்துக்கும் 20 முறை பிடிக்க வேண்டும்.
+            </div>
+
+            <button class="action-button" id="overlayStart">
+              விளையாடலாம்!
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <aside class="side-panel">
+
+        <div class="panel-card">
+          <div class="panel-title">இந்த எழுத்தின் முன்னேற்றம்</div>
+          <div class="progress-number">
+            <span id="progress">0</span> / 20
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="panel-card vowel-card">
+          <div class="panel-title">12 உயிரெழுத்துக்கள்</div>
+          <div class="vowel-list" id="vowelList"></div>
+        </div>
+
+      </aside>
+    </section>
+
+    <div class="controls">
+      <button class="action-button" id="cameraButton">
+        📷 கேமராவை தொடங்கு
+      </button>
+
+      <button class="action-button secondary" id="restartButton">
+        மீண்டும் தொடங்கு
+      </button>
     </div>
 
-    <p class="instructions">
-        அ எழுத்தை மட்டும் பிடி!
-        <br>
-        Move your finger to move the basket.
-    </p>
-
-    <button onclick="startCamera()">📷 கேமராவை தொடங்கு</button>
-
-<p id="cameraStatus">கேமரா இன்னும் தொடங்கவில்லை</p>
-
-<div id="cameraBox">
-    <video id="cameraPreview" autoplay playsinline muted></video>
-    <canvas id="handCanvas"></canvas>
-</div>
-    
-    <div id="game">
-        <div id="basket">🧺</div>
+    <div class="message" id="message">
+      விளையாடத் தயாரா?
     </div>
 
-    <p id="message">விளையாட தயாரா?</p>
+  </main>
 
-    <button onclick="startGame()">விளையாட்டை தொடங்கு</button>
-    <button onclick="speakInstruction()">🔊 மீண்டும் சொல்</button>
+  <div class="camera-box" id="cameraBox">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <canvas id="cameraCanvas"></canvas>
+    <div class="camera-label">கை அசைவு</div>
+  </div>
 
-</main>
+  <!-- Main game logic -->
+  <script>
+    const tamilLetters = [
+      "அ", "ஆ", "இ", "ஈ", "உ", "ஊ",
+      "எ", "ஏ", "ஐ", "ஒ", "ஓ", "ஔ"
+    ];
 
-  <!-- First Java script section -->  
-<script>
-const cameraPreview = document.getElementById("cameraPreview");
-const cameraStatus = document.getElementById("cameraStatus");
-const cameraBox = document.getElementById("cameraBox");
-    
-let cameraStream = null;
+    const targetLimit = 20;
 
-async function startCamera() {
-    try {
-        cameraStatus.textContent = "கேமரா தொடங்குகிறது...";
+    let currentLetterIndex = 0;
+    let correctCount = 0;
+    let totalScore = 0;
+    let gameRunning = false;
+    let gameCompleted = false;
 
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-                facingMode: "user",
-                width: { ideal: 640 },
-                height: { ideal: 480 }
-            },
-            audio: false
-        });
+    let fallingLetters = [];
+    let lastSpawnTime = 0;
+    let animationFrame = null;
 
-        cameraPreview.srcObject = cameraStream;
-        cameraBox.style.display = "block";
+    let basketX = 0.5;
+    let handTargetX = null;
 
-        await cameraPreview.play();
+    const gameArea = document.getElementById("gameArea");
+    const basket = document.getElementById("basket");
+    const scoreElement = document.getElementById("score");
+    const levelElement = document.getElementById("level");
+    const progressElement = document.getElementById("progress");
+    const progressFill = document.getElementById("progressFill");
+    const targetLetterElement = document.getElementById("targetLetter");
+    const vowelList = document.getElementById("vowelList");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayLetter = document.getElementById("overlayLetter");
+    const overlayText = document.getElementById("overlayText");
+    const overlayStart = document.getElementById("overlayStart");
+    const message = document.getElementById("message");
 
-        cameraStatus.textContent = "கேமரா தயாராக உள்ளது!";
-        speak("கேமரா தயாராக உள்ளது!");
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
 
-    } catch (error) {
-        cameraStatus.textContent =
-            "கேமராவை தொடங்க முடியவில்லை. அனுமதியை சரிபார்க்கவும்.";
+      window.speechSynthesis.cancel();
 
-        console.error(error);
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "ta-IN";
+      speech.rate = 0.8;
+      speech.pitch = 1.1;
+
+      window.speechSynthesis.speak(speech);
     }
-}
-    
-const game = document.getElementById("game");
-const basket = document.getElementById("basket");
-const scoreDisplay = document.getElementById("score");
-const message = document.getElementById("message");
 
-let score = 0;
-let running = false;
-let letters = [];
-let animationId;
-let spawnTimer;
-let handTargetX = null;
-    
-const tamilLetters = ["அ", "ஆ", "இ", "ஈ", "உ", "ஊ"];
+    function currentTarget() {
+      return tamilLetters[currentLetterIndex];
+    }
 
-function speak(text) {
-    window.speechSynthesis.cancel();
+    function buildVowelList() {
+      vowelList.innerHTML = "";
 
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "ta-IN";
-    speech.rate = 0.8;
-    speech.pitch = 1.2;
+      tamilLetters.forEach((letter, index) => {
+        const item = document.createElement("div");
+        item.className = "vowel";
+        item.textContent = letter;
+        item.id = "vowel-" + index;
+        vowelList.appendChild(item);
+      });
 
-    window.speechSynthesis.speak(speech);
-}
+      updateVowelList();
+    }
 
-function speakInstruction() {
-    speak("அ எழுத்தை மட்டும் பிடி!");
-}
+    function updateVowelList() {
+      tamilLetters.forEach((letter, index) => {
+        const item = document.getElementById("vowel-" + index);
+        if (!item) return;
 
-function moveBasket(clientX) {
-    const rect = game.getBoundingClientRect();
+        item.classList.remove("active", "done");
 
-    let x = clientX - rect.left - basket.offsetWidth / 2;
+        if (index < currentLetterIndex || gameCompleted) {
+          item.classList.add("done");
+        } else if (index === currentLetterIndex) {
+          item.classList.add("active");
+        }
+      });
+    }
 
-    x = Math.max(0, Math.min(x, game.clientWidth - basket.offsetWidth));
+    function updateDisplay() {
+      scoreElement.textContent = totalScore;
+      levelElement.textContent =
+        Math.min(currentLetterIndex + 1, 12) + " / 12";
 
-    basket.style.left = x + "px";
-}
+      progressElement.textContent = correctCount;
+      progressFill.style.width =
+        (correctCount / targetLimit * 100) + "%";
 
-    window.addEventListener("motionplay-handmove", function(event) {
-    const position = Math.max(0, Math.min(1, event.detail.x));
+      if (!gameCompleted) {
+        targetLetterElement.textContent = currentTarget();
+      }
 
-    handTargetX = position * (game.clientWidth - basket.offsetWidth);
-});
-    
-game.addEventListener("pointermove", function(event) {
-    if (!running) return;
-    moveBasket(event.clientX);
-});
+      updateVowelList();
+    }
 
-game.addEventListener("pointerdown", function(event) {
-    if (!running) return;
-    moveBasket(event.clientX);
-});
+    function showOverlay(title, letter, text, buttonText) {
+      overlayTitle.textContent = title;
+      overlayLetter.textContent = letter;
+      overlayText.textContent = text;
+      overlayStart.textContent = buttonText;
+      overlay.classList.remove("hidden");
+    }
 
-function createLetter() {
-    if (!running) return;
+    function hideOverlay() {
+      overlay.classList.add("hidden");
+    }
 
-    const letter = document.createElement("div");
-    letter.className = "letter";
+    function startGame() {
+      if (gameCompleted) {
+        resetGame();
+      }
 
-    letter.textContent =
-        tamilLetters[Math.floor(Math.random() * tamilLetters.length)];
+      hideOverlay();
+      gameRunning = true;
+      lastSpawnTime = 0;
+      message.textContent = "சரியான எழுத்தைப் பிடி!";
+      speak("சரியான எழுத்தைப் பிடி!");
 
-    letter.style.left =
-        Math.random() * (game.clientWidth - 45) + "px";
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+      }
 
-    game.appendChild(letter);
+      animationFrame = requestAnimationFrame(gameLoop);
+    }
 
-    letters.push({
-        element: letter,
-        y: -55,
-        speed: 1.5 + Math.random() * 1.5
-    });
-}
+    function stopGame() {
+      gameRunning = false;
 
-function updateGame() {
-    if (!running) return;
+      if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+      }
 
-    if (handTargetX !== null) {
-    const currentX = basket.offsetLeft;
+      fallingLetters.forEach(item => item.element.remove());
+      fallingLetters = [];
+    }
 
-    // Smooth but responsive movement
-    const newX = currentX + (handTargetX - currentX) * 0.75;
+    function resetGame() {
+      stopGame();
 
-    basket.style.left = newX + "px";
-}
-    
-    const basketLeft = basket.offsetLeft;
-    const basketRight = basketLeft + basket.offsetWidth;
-    const basketTop = basket.offsetTop;
+      currentLetterIndex = 0;
+      correctCount = 0;
+      totalScore = 0;
+      gameCompleted = false;
+      basketX = 0.5;
+      handTargetX = null;
 
-    for (let i = letters.length - 1; i >= 0; i--) {
-        const item = letters[i];
+      updateBasket();
+      updateDisplay();
+
+      showOverlay(
+        "அகர வேட்டைக்கு வரவேற்கிறோம்!",
+        "அ",
+        "சரியான தமிழ் எழுத்தைப் பிடி. ஒவ்வொரு எழுத்துக்கும் 20 முறை பிடிக்க வேண்டும்.",
+        "விளையாடலாம்!"
+      );
+
+      message.textContent = "விளையாடத் தயாரா?";
+    }
+
+    function createLetter() {
+      const letter = tamilLetters[
+        Math.floor(Math.random() * tamilLetters.length)
+      ];
+
+      const element = document.createElement("div");
+      element.className = "falling-letter";
+      element.textContent = letter;
+
+      const x = 8 + Math.random() * 84;
+
+      element.style.left = x + "%";
+      element.style.top = "-60px";
+
+      gameArea.appendChild(element);
+
+      fallingLetters.push({
+        element: element,
+        letter: letter,
+        x: x / 100,
+        y: -60,
+        speed: 1.2 + Math.random() * 0.7
+      });
+    }
+
+    function updateBasket() {
+      const areaWidth = gameArea.clientWidth;
+      const basketWidth = basket.offsetWidth;
+
+      const left = basketX * areaWidth - basketWidth / 2;
+
+      basket.style.left =
+        Math.max(0, Math.min(areaWidth - basketWidth, left)) + "px";
+      basket.style.transform = "none";
+    }
+
+    function gameLoop(timestamp) {
+      if (!gameRunning) return;
+
+      const areaHeight = gameArea.clientHeight;
+      const areaWidth = gameArea.clientWidth;
+
+      if (handTargetX !== null) {
+        basketX += (handTargetX - basketX) * 0.18;
+      }
+
+      updateBasket();
+
+      if (timestamp - lastSpawnTime > 1050) {
+        createLetter();
+        lastSpawnTime = timestamp;
+      }
+
+      const basketRect = basket.getBoundingClientRect();
+      const gameRect = gameArea.getBoundingClientRect();
+
+      const basketLeft = basketRect.left - gameRect.left;
+      const basketRight = basketLeft + basketRect.width;
+      const basketTop = basketRect.top - gameRect.top;
+
+      for (let i = fallingLetters.length - 1; i >= 0; i--) {
+        const item = fallingLetters[i];
 
         item.y += item.speed;
         item.element.style.top = item.y + "px";
 
-        const letterLeft = item.element.offsetLeft;
-        const letterRight = letterLeft + item.element.offsetWidth;
+        const letterX = item.x * areaWidth;
+        const letterBottom = item.y + item.element.offsetHeight;
 
         const caught =
-            item.y + item.element.offsetHeight >= basketTop &&
-            item.y <= basketTop + basket.offsetHeight &&
-            letterRight > basketLeft &&
-            letterLeft < basketRight;
+          letterBottom >= basketTop &&
+          letterBottom <= basketTop + 35 &&
+          letterX >= basketLeft &&
+          letterX <= basketRight;
 
         if (caught) {
-            if (item.element.textContent === "அ") {
-                score++;
-                scoreDisplay.textContent = score;
-                message.textContent = "அருமை! சரியான எழுத்து!";
-                speak("அருமை! சரியாகப் பிடித்தாய்!");
-            } else {
-                message.textContent = "பரவாயில்லை! அ எழுத்தை மட்டும் பிடி!";
-            }
+          if (item.letter === currentTarget()) {
+            correctCatch();
+          }
 
-            item.element.remove();
-            letters.splice(i, 1);
-            continue;
+          item.element.remove();
+          fallingLetters.splice(i, 1);
+          continue;
         }
 
-        if (item.y > game.clientHeight) {
-            item.element.remove();
-            letters.splice(i, 1);
+        if (item.y > areaHeight + 50) {
+          item.element.remove();
+          fallingLetters.splice(i, 1);
         }
+      }
+
+      if (gameRunning) {
+        animationFrame = requestAnimationFrame(gameLoop);
+      }
     }
 
-    animationId = requestAnimationFrame(updateGame);
-}
+    function correctCatch() {
+      correctCount++;
+      totalScore += 10;
 
-function startGame() {
-    stopGame();
+      updateDisplay();
 
-    score = 0;
-    scoreDisplay.textContent = score;
-    message.textContent = "அ எழுத்தை மட்டும் பிடி!";
+      message.textContent = "அருமை! சரியாகப் பிடித்தாய்!";
+      speak("அருமை! சரியாகப் பிடித்தாய்!");
 
-    basket.style.left = "42%";
-    running = true;
+      if (correctCount >= targetLimit) {
+        completeLetter();
+      }
+    }
 
-    speakInstruction();
+    function completeLetter() {
+      stopGame();
 
-    spawnTimer = setInterval(createLetter, 1200);
-    animationId = requestAnimationFrame(updateGame);
-}
+      const completedLetter = currentTarget();
 
-function stopGame() {
-    running = false;
+      if (currentLetterIndex === tamilLetters.length - 1) {
+        gameCompleted = true;
+        updateDisplay();
 
-    clearInterval(spawnTimer);
-    cancelAnimationFrame(animationId);
-
-    letters.forEach(item => item.element.remove());
-    letters = [];
-}
-</script>
-
-<!-- Second Javascript Module -->
-    
-<script type="module">
-import {
-    FilesetResolver,
-    HandLandmarker
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
-
-const video = document.getElementById("cameraPreview");
-const canvas = document.getElementById("handCanvas");
-const ctx = canvas.getContext("2d");
-const cameraBox = document.getElementById("cameraBox");
-const status = document.getElementById("cameraStatus");
-
-let handTracker = null;
-let lastVideoTime = -1;
-
-async function initializeHandTracking() {
-    try {
-        status.textContent = "கை கண்காணிப்பு தயாராகிறது...";
-
-        const vision = await FilesetResolver.forVisionTasks(
-            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        showOverlay(
+          "அற்புதம்! எல்லா எழுத்துக்களையும் முடித்துவிட்டாய்!",
+          "🏆",
+          "12 உயிரெழுத்துக்களையும் வெற்றிகரமாக முடித்துவிட்டாய்!",
+          "மீண்டும் விளையாடு"
         );
 
-        handTracker = await HandLandmarker.createFromOptions(vision, {
-            baseOptions: {
+        message.textContent = "வாழ்த்துகள்!";
+        speak("அற்புதம்! எல்லா உயிரெழுத்துக்களையும் முடித்துவிட்டாய்!");
+        return;
+      }
+
+      currentLetterIndex++;
+      correctCount = 0;
+
+      updateDisplay();
+
+      const nextLetter = currentTarget();
+
+      showOverlay(
+        "அருமை! அடுத்த எழுத்து",
+        nextLetter,
+        "அடுத்த எழுத்தைப் பிடிக்கத் தயாரா?",
+        "தொடரலாம்!"
+      );
+
+      message.textContent = completedLetter + " முடிந்தது!";
+      speak("அருமை! அடுத்த எழுத்து " + nextLetter);
+    }
+
+    // Touch and mouse backup controls
+    function moveBasketFromPointer(event) {
+      const rect = gameArea.getBoundingClientRect();
+      basketX = (event.clientX - rect.left) / rect.width;
+      basketX = Math.max(0.06, Math.min(0.94, basketX));
+      handTargetX = null;
+      updateBasket();
+    }
+
+    gameArea.addEventListener("pointermove", moveBasketFromPointer);
+
+    // Hand tracking sends movement through this event.
+    window.addEventListener("motionplay-handmove", event => {
+      handTargetX = Math.max(0.06, Math.min(0.94, event.detail.x));
+    });
+
+    overlayStart.addEventListener("click", () => {
+      if (gameCompleted) {
+        resetGame();
+      }
+      startGame();
+    });
+
+    document.getElementById("restartButton").addEventListener("click", () => {
+      resetGame();
+      speak("மீண்டும் விளையாடலாம்!");
+    });
+
+    buildVowelList();
+    updateDisplay();
+    updateBasket();
+
+    window.addEventListener("resize", updateBasket);
+  </script>
+
+  <!-- MediaPipe hand tracking -->
+  <script type="module">
+    import {
+      FilesetResolver,
+      HandLandmarker
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    const video = document.getElementById("cameraVideo");
+    const canvas = document.getElementById("cameraCanvas");
+    const cameraBox = document.getElementById("cameraBox");
+    const cameraButton = document.getElementById("cameraButton");
+    const ctx = canvas.getContext("2d");
+
+    let handLandmarker = null;
+    let cameraStream = null;
+    let detecting = false;
+    let lastVideoTime = -1;
+
+    async function startMotionCamera() {
+      try {
+        cameraButton.textContent = "கேமரா தொடங்குகிறது...";
+
+        if (!navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia) {
+          throw new Error("இந்த உலாவியில் கேமரா வசதி கிடைக்கவில்லை.");
+        }
+
+        if (!handLandmarker) {
+          const vision = await FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+          );
+
+          handLandmarker = await HandLandmarker.createFromOptions(
+            vision,
+            {
+              baseOptions: {
                 modelAssetPath:
-                    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
                 delegate: "GPU"
-            },
-            runningMode: "VIDEO",
-            numHands: 1
+              },
+              runningMode: "VIDEO",
+              numHands: 1
+            }
+          );
+        }
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user",
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
+          audio: false
         });
 
-        status.textContent = "கை கண்காணிப்பு தயாராக உள்ளது!";
-        detectHand();
+        video.srcObject = cameraStream;
+        await video.play();
 
-    } catch (error) {
-        status.textContent = "கை கண்காணிப்பை தொடங்க முடியவில்லை.";
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        cameraBox.style.display = "block";
+        detecting = true;
+
+        cameraButton.textContent = "✓ கேமரா இயங்குகிறது";
+
+        detectHands();
+
+        speak("கேமரா தயாராக உள்ளது. உங்கள் விரலை அசைக்கவும்.");
+      } catch (error) {
         console.error(error);
+        cameraButton.textContent = "மீண்டும் கேமராவை தொடங்கு";
+
+        document.getElementById("message").textContent =
+          "கேமராவைத் தொடங்க முடியவில்லை. அனுமதியைச் சரிபார்க்கவும்.";
+
+        alert("கேமரா பிழை: " + error.message);
+      }
     }
-}
 
-function detectHand() {
-    requestAnimationFrame(detectHand);
+    function detectHands() {
+      if (!detecting) return;
 
-    if (!handTracker || video.readyState < 2) return;
-    if (video.currentTime === lastVideoTime) return;
+      if (video.readyState >= 2 &&
+          video.currentTime !== lastVideoTime) {
 
-    lastVideoTime = video.currentTime;
+        lastVideoTime = video.currentTime;
 
-    const result = handTracker.detectForVideo(
-        video,
-        performance.now()
-    );
+        const results = handLandmarker.detectForVideo(
+          video,
+          performance.now()
+        );
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (results.landmarks && results.landmarks.length > 0) {
+          const hand = results.landmarks[0];
+          const tip = hand[8];
 
-    if (result.landmarks.length > 0) {
-        const hand = result.landmarks[0];
+          // Draw hand landmarks.
+          ctx.fillStyle = "#42e66b";
 
-        // Draw all 21 hand points
-        for (const point of hand) {
+          for (const point of hand) {
             ctx.beginPath();
             ctx.arc(
-                point.x * canvas.width,
-                point.y * canvas.height,
-                5,
-                0,
-                Math.PI * 2
+              point.x * canvas.width,
+              point.y * canvas.height,
+              5,
+              0,
+              Math.PI * 2
             );
-            ctx.fillStyle = "#00ff00";
             ctx.fill();
-        }
+          }
 
-        // Highlight index fingertip (landmark 8)
-        const tip = hand[8];
-
-        window.dispatchEvent(
-    new CustomEvent("motionplay-handmove", {
-        detail: {
-            x: 1 - tip.x
-        }
-    })
-);
-
-        ctx.beginPath();
-        ctx.arc(
+          // Highlight index fingertip.
+          ctx.fillStyle = "#ff3030";
+          ctx.beginPath();
+          ctx.arc(
             tip.x * canvas.width,
             tip.y * canvas.height,
-            13,
+            11,
             0,
             Math.PI * 2
-        );
-        ctx.fillStyle = "#ff0000";
-        ctx.fill();
+          );
+          ctx.fill();
 
-        status.textContent = "கை கண்டுபிடிக்கப்பட்டது!";
-    } else {
-        status.textContent = "உங்கள் கையை கேமரா முன் காட்டுங்கள்";
+          // Mirror horizontal movement for the front camera.
+          window.dispatchEvent(
+            new CustomEvent("motionplay-handmove", {
+              detail: { x: 1 - tip.x }
+            })
+          );
+        }
+      }
+
+      requestAnimationFrame(detectHands);
     }
-}
 
-initializeHandTracking();
-</script>
+    cameraButton.addEventListener("click", startMotionCamera);
 
+    window.addEventListener("beforeunload", () => {
+      detecting = false;
+
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
+    });
+
+    // Make camera startup available if needed elsewhere.
+    window.startMotionCamera = startMotionCamera;
+  </script>
 </body>
 </html>
