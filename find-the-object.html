@@ -843,9 +843,20 @@ async function setupCamera() {
         status.textContent = "கேமரா தயார்!";
         detectHands();
 
-    } catch (error) {
-        console.error(error);
-        status.textContent = "கேமரா கிடைக்கவில்லை. தொடுதலைப் பயன்படுத்தலாம்.";
+   } catch (error) {
+        console.error("Camera startup failed:", error);
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+
+        cameraReady = false;
+
+        status.textContent =
+            "Camera error: " + (error.message || "Unknown error");
+
+        throw error;
     }
 }
 
@@ -934,25 +945,50 @@ function movePointer(x, y) {
    START GAME
 ===================================================== */
 
+
 async function startGame() {
     playerName =
         document.getElementById("playerName").value.trim() || "நண்பா";
 
-    document.getElementById("playerDisplay").textContent = "👦 " + playerName;
+    const status = document.getElementById("cameraStatus");
+    const startButton = document.getElementById("startBtn");
 
-    document.getElementById("startOverlay").classList.add("hidden");
+    startButton.disabled = true;
+    status.textContent = "கேமராவைத் திறக்கிறோம்...";
 
-    gameStarted = true;
-    currentLevel = 0;
-    totalScore = 0;
+    try {
+        // Request camera permission directly from the Play button action.
+        if (!cameraStream) {
+            await setupCamera();
+        }
 
-    loadLevel();
-    chooseNextTarget();
+        if (!cameraReady) {
+            throw new Error("Camera or hand tracking could not start.");
+        }
 
-    setupCamera();
+        document.getElementById("playerDisplay").textContent = "👦 " + playerName;
 
-    speak(`வணக்கம் ${playerName}! விளையாடத் தயாரா?`);
+        currentLevel = 0;
+        totalScore = 0;
+        gameStarted = true;
+
+        loadLevel();
+        chooseNextTarget();
+
+        document.getElementById("startOverlay").classList.add("hidden");
+
+        speak(`வணக்கம் ${playerName}! விளையாடத் தயாரா?`);
+
+    } catch (error) {
+        console.error("Game startup error:", error);
+
+        status.textContent =
+            "கேமராவைத் திறக்க முடியவில்லை. Camera permission சரிபார்க்கவும்.";
+
+        startButton.disabled = false;
+    }
 }
+
 
 /* =====================================================
    BUTTONS
